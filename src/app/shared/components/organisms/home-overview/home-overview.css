@@ -73,8 +73,9 @@ button.tile:active {
   padding: 1.5rem;
   background:
     radial-gradient(120% 120% at 100% 0%, rgb(196 168 106 / 0.35), transparent 55%),
-    var(--color-ink);
-  border-color: var(--color-ink);
+    var(--color-feature);
+  /* Light: matches the fill. Dark: a faint gold edge lifts it off the page. */
+  border-color: color-mix(in srgb, var(--color-gold) var(--feature-edge, 0%), var(--color-feature));
   color: #fff;
 }
 
@@ -112,12 +113,12 @@ button.tile:active {
 .btn-on-dark {
   margin-top: auto;
   background: var(--color-gold);
-  color: var(--color-ink); /* 7.5:1 */
+  color: var(--color-on-gold);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-on-dark:hover {
-    background: #D4BC85;
+    background: color-mix(in srgb, var(--color-gold) 80%, #fff);
   }
 
   .btn-on-dark:hover app-icon {
@@ -173,7 +174,7 @@ button.tile:active {
 }
 
 .stat-icon-rose {
-  background: #FBEAEA;
+  background: var(--color-rose-soft);
   color: var(--color-rose);
 }
 
@@ -222,7 +223,7 @@ button.tile:active {
   margin-bottom: auto;
   border-radius: 50%;
   background: var(--color-gold-strong);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .tile-add .stat-label {

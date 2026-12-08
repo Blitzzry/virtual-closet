@@ -2,6 +2,7 @@
   <header class="landing-header">
     <span class="logo">{{ 'COMMON.APP_NAME' | translate }}</span>
     <div class="flex items-center gap-2">
+      <app-theme-switch compact></app-theme-switch>
       <app-language-switch></app-language-switch>
       <a routerLink="/logIn" class="btn btn-ghost">{{ 'AUTH.LOGIN_LINK_SHORT' | translate }}</a>
     </div>

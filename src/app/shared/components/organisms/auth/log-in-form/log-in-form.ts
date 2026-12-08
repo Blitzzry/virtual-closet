@@ -5,10 +5,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../../../core/services/auht.service';
 import { Icon } from '../../../atoms/icon/icons';
 import { LanguageSwitch } from '../../../molecules/language-switch/language-switch';
+import { ThemeSwitch } from '../../../molecules/theme-switch/theme-switch';
 
 @Component({
   selector: 'app-log-in-form',
-  imports: [FormsModule, RouterLink, TranslatePipe, Icon, LanguageSwitch],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, LanguageSwitch, ThemeSwitch],
   templateUrl: './log-in-form.html',
   styleUrl: './log-in-form.css',
 })

@@ -4,6 +4,7 @@
 
 .color-dot {
   border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px rgb(31 27 20 / 0.18);
+  border: 2px solid var(--color-surface);
+  /* Ink-based ring keeps black dots visible in dark and white dots in light */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 22%, transparent);
 }

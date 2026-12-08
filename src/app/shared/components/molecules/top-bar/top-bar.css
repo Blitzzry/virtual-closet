@@ -82,7 +82,7 @@
 
 .avatar:hover {
   border-color: var(--color-gold-strong);
-  box-shadow: 0 0 0 3px rgb(138 106 43 / 0.15);
+  box-shadow: 0 0 0 3px var(--color-focus-halo);
 }
 
 @media (min-width: 768px) {

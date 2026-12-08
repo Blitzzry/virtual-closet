@@ -4,7 +4,10 @@
       <app-icon [name]="'chevron-right'" [size]="'sm'" class="rotate-180"></app-icon>
       {{ 'COMMON.BACK' | translate }}
     </a>
-    <app-language-switch></app-language-switch>
+    <div class="flex items-center gap-2">
+      <app-theme-switch compact></app-theme-switch>
+      <app-language-switch></app-language-switch>
+    </div>
   </div>
 
   <section class="auth-card card" aria-labelledby="auth-title">

@@ -8,6 +8,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Organiza tu clóset y deja que la IA arme tus outfits.">
   <meta name="theme-color" content="#FAF8F5">
+  <meta name="color-scheme" content="light dark">
+  <!-- Resolve the theme before first paint so dark-mode users never see a
+       white flash. ThemeService takes over once Angular boots. -->
+  <script>
+    (function () {
+      var dark = false;
+      try {
+        var saved = localStorage.getItem('theme');
+        dark = saved === 'dark' ||
+          (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch (e) {}
+      var root = document.documentElement;
+      root.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#14110D' : '#FAF8F5';
+    })();
+  </script>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

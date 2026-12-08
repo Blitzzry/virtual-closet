@@ -79,7 +79,7 @@
   width: 40px;
   height: 40px;
   border-color: transparent;
-  background: rgb(255 255 255 / 0.92);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
   backdrop-filter: blur(6px);
   box-shadow: 0 1px 3px rgb(31 27 20 / 0.12);
 }
@@ -101,7 +101,7 @@
   padding: 0.125rem 0.5rem;
   border-radius: 999px;
   background: var(--color-sage);
-  color: #fff;
+  color: var(--color-on-accent);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -247,7 +247,7 @@
 .garment-card.is-selected .select-check {
   border-color: var(--color-gold-strong);
   background: var(--color-gold-strong);
-  color: #fff;
+  color: var(--color-on-accent);
   transform: scale(1.08);
 }
 

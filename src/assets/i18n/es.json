@@ -15,7 +15,8 @@
     "STEP_DONE": "completado",
     "SAVE_CHANGES": "Guardar cambios",
     "DONE": "Listo",
-    "BACK": "Volver"
+    "BACK": "Volver",
+    "BACK_TO_TOP": "Volver arriba"
   },
   "META": {
     "PAGE_TITLE": "Gira · Tu clóset inteligente"
@@ -29,7 +30,15 @@
     "OUTFIT_SHORT": "Outfit IA",
     "PROFILE": "Perfil",
     "LANGUAGE": "Idioma",
+    "THEME": "Apariencia",
     "SKIP": "Saltar al contenido"
+  },
+  "THEME": {
+    "SYSTEM": "Automático (sistema)",
+    "LIGHT": "Claro",
+    "DARK": "Oscuro",
+    "TO_DARK": "Activar modo oscuro",
+    "TO_LIGHT": "Activar modo claro"
   },
   "AUTH": {
     "BRAND_TITLE": "Gira",

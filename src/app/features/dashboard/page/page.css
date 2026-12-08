@@ -10,8 +10,8 @@
   z-index: 200;
   padding: 0.75rem 1rem;
   border-radius: var(--radius-control);
-  background: var(--color-ink);
-  color: #fff;
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
   font-weight: 600;
 }
 
@@ -231,12 +231,106 @@
 /* ---------------------------------------------------------------------------
    Multi-select
    --------------------------------------------------------------------------- */
+/* Sticky: "Seleccionar" stays in reach while scrolling the grid. Bleeds to
+   the screen edge on mobile; the edge line only shows once it is floating. */
 .results-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
+  margin-inline: -1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid transparent;
+  background: color-mix(in srgb, var(--color-cream) 92%, transparent);
+  backdrop-filter: blur(12px);
+  transition: border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+}
+
+.results-bar.is-stuck {
+  border-bottom-color: var(--color-line);
+  box-shadow: 0 6px 16px -12px rgb(31 27 20 / 0.35);
+}
+
+@media (min-width: 768px) {
+  .results-bar {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0 0 var(--radius-control) var(--radius-control);
+  }
+}
+
+/* Back to top: small (44px), bottom-right, clear of the tab bar and of the
+   multi-select bar; beside the detail panel on desktop. */
+.to-top {
+  position: fixed;
+  z-index: 40;
+  right: 1rem;
+  bottom: calc(80px + 0.75rem + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out),
+    bottom var(--dur-sheet) var(--ease-drawer),
+    background-color var(--dur-hover) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@starting-style {
+  .to-top {
+    opacity: 0;
+    transform: translateY(var(--rise)) scale(0.9);
+  }
+}
+
+.to-top.is-leaving {
+  opacity: 0;
+  transform: translateY(var(--rise)) scale(0.9);
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    transform var(--dur-exit) var(--ease-out);
+}
+
+.to-top:active {
+  transform: scale(var(--press-scale-icon));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .to-top:hover {
+    background: var(--color-sunken);
+  }
+}
+
+/* Lift above the floating multi-select bar while it is open */
+:host:has(.bulk-bar) .to-top {
+  bottom: calc(80px + 76px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .to-top {
+    right: 2rem;
+    bottom: 2rem;
+  }
+
+  :host:has(.bulk-bar) .to-top {
+    bottom: calc(2rem + 76px);
+  }
+
+  .to-top.with-detail {
+    right: calc(380px + 2rem);
+  }
 }
 
 .results-actions {
@@ -263,8 +357,8 @@
   margin-top: 0.5rem;
   padding: 0.5rem 0.5rem 0.5rem 1rem;
   border-radius: 20px;
-  background: var(--color-ink);
-  color: var(--color-cream);
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
   box-shadow: 0 12px 32px rgb(31 27 20 / 0.28);
   transition:
     transform var(--dur-sheet) var(--ease-drawer),
@@ -304,7 +398,7 @@
   padding: 0 0.5rem;
   border-radius: 999px;
   background: var(--color-gold);
-  color: var(--color-ink);
+  color: var(--color-on-gold);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   font-weight: 700;
@@ -349,7 +443,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .bulk-btn:hover:not(:disabled) {
-    background: rgb(250 248 245 / 0.12);
+    background: color-mix(in srgb, var(--color-on-inverse) 12%, transparent);
   }
 }
 
@@ -358,7 +452,7 @@
 }
 
 .bulk-btn:focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-on-inverse);
   outline-offset: 2px;
 }
 
@@ -368,7 +462,7 @@
 }
 
 .bulk-btn-danger {
-  color: #FFB4AB; /* 9.6:1 on ink */
+  color: var(--color-danger-on-inverse);
 }
 
 @media (min-width: 768px) {

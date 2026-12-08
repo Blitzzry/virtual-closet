@@ -1,0 +1,16 @@
+@if (compact()) {
+<button type="button" class="theme-toggle" (click)="themes.toggle()"
+  [attr.aria-label]="(themes.theme() === 'dark' ? 'THEME.TO_LIGHT' : 'THEME.TO_DARK') | translate"
+  [attr.title]="(themes.theme() === 'dark' ? 'THEME.TO_LIGHT' : 'THEME.TO_DARK') | translate">
+  <app-icon [name]="themes.theme() === 'dark' ? 'sun-line' : 'moon'" [size]="'sm'"></app-icon>
+</button>
+} @else {
+<div class="theme" role="group" [attr.aria-label]="'NAV.THEME' | translate">
+  @for (o of options; track o.value) {
+  <button type="button" class="theme-btn" [attr.aria-pressed]="themes.preference() === o.value"
+    [attr.aria-label]="o.label | translate" [attr.title]="o.label | translate" (click)="themes.set(o.value)">
+    <app-icon [name]="o.icon" [size]="'sm'"></app-icon>
+  </button>
+  }
+</div>
+}

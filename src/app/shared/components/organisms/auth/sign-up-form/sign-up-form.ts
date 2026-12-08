@@ -5,10 +5,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../../../core/services/auht.service';
 import { Icon } from '../../../atoms/icon/icons';
 import { LanguageSwitch } from '../../../molecules/language-switch/language-switch';
+import { ThemeSwitch } from '../../../molecules/theme-switch/theme-switch';
 
 @Component({
   selector: 'app-sign-up-form',
-  imports: [FormsModule, Icon, RouterLink, TranslatePipe, LanguageSwitch],
+  imports: [FormsModule, Icon, RouterLink, TranslatePipe, LanguageSwitch, ThemeSwitch],
   templateUrl: './sign-up-form.html',
   styleUrl: './sign-up-form.css',
 })

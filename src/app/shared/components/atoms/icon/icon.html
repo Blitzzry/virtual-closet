@@ -66,12 +66,12 @@
 		<path
 			d="m 325,401 a 1.0001,1.0001 0 0 0 -1,1 v 6 a 1.0001,1.0001 0 0 0 1,1 h 6 a 1.0001,1.0001 0 0 0 1,-1 v -6 a 1.0001,1.0001 0 0 0 -1,-1 z m 1,2 h 4 v 4 h -4 z"
 			id="path40699"
-			style="color:#000000;fill:#000000;fill-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.1;-inkscape-stroke:none" />
+			style="fill:currentColor;fill-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.1;-inkscape-stroke:none" />
 
 		<path
 			d="m 311,388 a 1.0001,1.0001 0 0 0 -1,1 v 4.45312 c -8.00809,1.82315 -14,8.99267 -14,17.54688 v 16 a 1.0001,1.0001 0 0 0 -1,1 v 5 a 1.0001,1.0001 0 0 0 1,1 h 9 v 5.21484 c -0.87769,0.3904 -1.5,1.2723 -1.5,2.28516 0,1.3677 1.1323,2.5 2.5,2.5 h 29 c 1.3677,0 2.5,-1.1323 2.5,-2.5 0,-1.3677 -1.1323,-2.5 -2.5,-2.5 v -5 h 9 a 1.0001,1.0001 0 0 0 1,-1 v -5 a 1.0001,1.0001 0 0 0 -1,-1 v -16 c 0,-8.55532 -5.9835,-15.73209 -14,-17.55273 V 389 a 1.0001,1.0001 0 0 0 -1,-1 z m 1,2 h 7 v 33 h -12 v -11 a 1,1 0 0 0 -1,-1 1,1 0 0 0 -1,1 v 12 3 h -7 v -16 c 0,-8.84838 7.15162,-16 16,-16 a 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 c -0.67641,0 -1.34281,0.0403 -2,0.11328 z m 9,0 h 7 v 3.11328 C 327.34268,393.04054 326.67616,393 326,393 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 c 0.97844,0 1.93472,0.0881 2.86328,0.25586 C 336.33201,396.60487 342,403.13006 342,411 v 16 h -7 v -3 -12 a 1,1 0 0 0 -1,-1 1,1 0 0 0 -1,1 v 11 h -12 z m -14,35 h 12 v 2 h -12 z m 14,0 h 12 v 2 h -12 z m -24,4 h 8 v 3 h -8 z m 10,0 h 12 v 2 h -12 z m 14,0 h 12 v 2 h -12 z m 14,0 h 8 v 3 h -8 z m -28,4 h 12 v 2 h -12 z m 14,0 h 12 v 2 h -12 z m -14,4 h 12 v 2 h -12 z m 14,0 h 12 v 2 h -12 z m -15,4 h 14 15 c 0.2943,0 0.5,0.2057 0.5,0.5 0,0.2943 -0.2057,0.5 -0.5,0.5 h -29 c -0.2943,0 -0.5,-0.2057 -0.5,-0.5 0,-0.2943 0.2057,-0.5 0.5,-0.5 z"
 			id="path45641"
-			style="color:#000000;fill:#000000;fill-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.1;-inkscape-stroke:none" />
+			style="fill:currentColor;fill-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.1;-inkscape-stroke:none" />
 
 	</g>
 
@@ -82,7 +82,7 @@
 	xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" xml:space="preserve">
 	<style type="text/css">
 		.st0 {
-			fill: #000000;
+			fill: currentColor;
 		}
 	</style>
 	<g>
@@ -164,9 +164,9 @@
 }
 @case ('check-circle') {
 <svg aria-hidden="true" focusable="false" width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-	<circle cx="48" cy="48" r="46" fill="#FFFFFF" stroke="#E8E1D8" stroke-width="2" />
-	<circle cx="48" cy="48" r="33" fill="#F5F7F2" />
-	<path d="M36 48L45 57L61 40" stroke="#7C8E67" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+	<circle cx="48" cy="48" r="46" style="fill: var(--color-surface); stroke: var(--color-line)" stroke-width="2" />
+	<circle cx="48" cy="48" r="33" style="fill: var(--color-sage-soft)" />
+	<path d="M36 48L45 57L61 40" style="stroke: var(--color-sage)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
 }
 @case ('select') {
@@ -307,6 +307,30 @@
 <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" [class]="sizeClasses" fill="none"
 	stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon">
 	<path d="M18 6l-12 12" /><path d="M6 6l12 12" />
+</svg>
+}
+@case ('arrow-up') {
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" [class]="sizeClasses" fill="none"
+	stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon">
+	<path d="M12 5l0 14" /><path d="M18 11l-6 -6" /><path d="M6 11l6 -6" />
+</svg>
+}
+@case ('moon') {
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" [class]="sizeClasses" fill="none"
+	stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon">
+	<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+</svg>
+}
+@case ('sun-line') {
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" [class]="sizeClasses" fill="none"
+	stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon">
+	<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
+</svg>
+}
+@case ('device') {
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" [class]="sizeClasses" fill="none"
+	stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon">
+	<path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z" /><path d="M7 20h10" /><path d="M9 16v4" /><path d="M15 16v4" />
 </svg>
 }
 @case ('world') {

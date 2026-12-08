@@ -13,6 +13,14 @@
 <app-main-nav [active]="view()" (upload)="openModal('uploader')" (outfit)="openModal('OutfitMaker')"
   (profile)="openModal('profile')"></app-main-nav>
 
+@if (showToTop()) {
+<button type="button" class="to-top" animate.leave="is-leaving" [class.with-detail]="detailOpen() && isDesktop()"
+  [attr.aria-label]="'COMMON.BACK_TO_TOP' | translate" [attr.title]="'COMMON.BACK_TO_TOP' | translate"
+  (click)="scrollToTop()">
+  <app-icon [name]="'arrow-up'" [size]="'sm'"></app-icon>
+</button>
+}
+
 <div class="shell" [class.has-detail]="detailOpen()">
   <main id="main" class="shell-main" tabindex="-1">
     <app-top-bar [userName]="authService.currentUser()?.user_metadata?.['name']" [view]="view()"
@@ -32,7 +40,7 @@
 
       <section class="closet-results" aria-labelledby="results-title">
         <h2 id="results-title" class="sr-only">{{ 'CLOSET.RESULTS' | translate }}</h2>
-        <div class="results-bar" [class.is-selecting]="clothingService.selectionMode()">
+        <div #resultsBar class="results-bar" [class.is-selecting]="clothingService.selectionMode()" [class.is-stuck]="resultsStuck()">
           <p class="results-count" aria-live="polite">
             @if (clothingService.selectionMode()) {
             {{ plural('BULK.SELECTED', clothingService.selectedItems().length) | translate: { count: clothingService.selectedItems().length } }}
@@ -207,6 +215,10 @@
         <div class="profile-row">
           <span class="text-sm font-medium">{{ 'NAV.LANGUAGE' | translate }}</span>
           <app-language-switch></app-language-switch>
+        </div>
+        <div class="profile-row">
+          <span class="text-sm font-medium">{{ 'NAV.THEME' | translate }}</span>
+          <app-theme-switch></app-theme-switch>
         </div>
         <button type="button" class="btn btn-secondary w-full" (click)="signOut()">
           <app-icon [name]="'exit'" [size]="'sm'"></app-icon>

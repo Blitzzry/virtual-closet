@@ -2,6 +2,7 @@ import { Component, DOCUMENT, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { ThemeService } from './core/services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -11,6 +12,8 @@ import { TranslateService } from '@ngx-translate/core';
 export class App {
   translate = inject(TranslateService);
   private document = inject(DOCUMENT);
+  // Eager: keeps <html data-theme> in sync with the OS setting from boot.
+  private theme = inject(ThemeService);
 
   constructor() {
     const savedLang = localStorage.getItem('language');

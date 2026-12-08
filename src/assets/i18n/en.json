@@ -15,7 +15,8 @@
     "STEP_DONE": "completed",
     "SAVE_CHANGES": "Save changes",
     "DONE": "Done",
-    "BACK": "Back"
+    "BACK": "Back",
+    "BACK_TO_TOP": "Back to top"
   },
   "META": {
     "PAGE_TITLE": "Gira · Your smart closet"
@@ -29,7 +30,15 @@
     "OUTFIT_SHORT": "AI outfit",
     "PROFILE": "Profile",
     "LANGUAGE": "Language",
+    "THEME": "Appearance",
     "SKIP": "Skip to content"
+  },
+  "THEME": {
+    "SYSTEM": "Automatic (system)",
+    "LIGHT": "Light",
+    "DARK": "Dark",
+    "TO_DARK": "Switch to dark mode",
+    "TO_LIGHT": "Switch to light mode"
   },
   "AUTH": {
     "BRAND_TITLE": "Gira",

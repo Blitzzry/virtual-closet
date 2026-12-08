@@ -44,5 +44,5 @@
 
 .lang-btn[aria-pressed="true"] {
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-cream);
 }

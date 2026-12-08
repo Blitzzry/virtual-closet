@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from "@angular/core";
+import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import { map } from "rxjs";
@@ -14,6 +14,7 @@ import { CategoriesFilter } from "../../../shared/components/molecules/categorie
 import { OutfitMaker } from "../../../shared/components/organisms/outfit-maker/outfit-maker";
 import { MainNav } from "../../../shared/components/molecules/main-nav/main-nav";
 import { LanguageSwitch } from "../../../shared/components/molecules/language-switch/language-switch";
+import { ThemeSwitch } from "../../../shared/components/molecules/theme-switch/theme-switch";
 import { ClosetShortcut, HomeOverview } from "../../../shared/components/organisms/home-overview/home-overview";
 import { Landing } from "../../../shared/components/organisms/landing/landing";
 import { DialogDirective } from "../../../shared/directives/dialog";
@@ -32,6 +33,7 @@ type Modal = "uploader" | "OutfitMaker" | "preview" | "profile" | "bulkDelete";
     OutfitMaker,
     MainNav,
     LanguageSwitch,
+    ThemeSwitch,
     HomeOverview,
     Landing,
     DialogDirective,
@@ -39,7 +41,11 @@ type Modal = "uploader" | "OutfitMaker" | "preview" | "profile" | "bulkDelete";
   ],
   templateUrl: "./page.html",
   styleUrl: "./page.css",
-  host: { "(document:keydown.escape)": "onEscape()" },
+  host: {
+    "(document:keydown.escape)": "onEscape()",
+    "(window:scroll)": "onScroll()",
+    "(window:resize)": "onScroll()",
+  },
 })
 export class Page {
   clothingService = inject(ClothingService);
@@ -57,11 +63,43 @@ export class Page {
 
   hasSelection = computed(() => this.clothingService.selectedItems().length > 0);
 
+  /** Closet toolbar has reached the top and is now floating over the grid. */
+  resultsStuck = signal(false);
+  /** Far enough down that getting back to the top is a chore. */
+  showToTop = signal(false);
+  private resultsBar = viewChild<ElementRef<HTMLElement>>("resultsBar");
+  private scrollFrame = 0;
+
   constructor() {
     // Selecting only makes sense in the closet grid.
     effect(() => {
       if (this.view() !== "closet") this.clothingService.exitSelection();
     });
+    // Re-measure when the view swaps (home <-> closet) without a scroll.
+    effect(() => {
+      this.view();
+      this.onScroll();
+    });
+    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.scrollFrame));
+  }
+
+  /** Scroll can fire many times per frame: measure once per frame. */
+  onScroll() {
+    if (this.scrollFrame) return;
+    this.scrollFrame = requestAnimationFrame(() => {
+      this.scrollFrame = 0;
+      const y = window.scrollY;
+      this.showToTop.set(y > window.innerHeight * 1.2);
+      const bar = this.resultsBar()?.nativeElement;
+      this.resultsStuck.set(!!bar && y > 0 && bar.getBoundingClientRect().top <= 0.5);
+    });
+  }
+
+  scrollToTop() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    // Keyboard and screen-reader users land at the top too, not just the viewport.
+    document.getElementById("main")?.focus({ preventScroll: true });
   }
 
   /** Picks the `_ONE` translation key for a single item. */

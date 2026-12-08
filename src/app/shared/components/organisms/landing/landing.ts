@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../../atoms/icon/icons';
 import { LanguageSwitch } from '../../molecules/language-switch/language-switch';
+import { ThemeSwitch } from '../../molecules/theme-switch/theme-switch';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, Icon, TranslatePipe, LanguageSwitch],
+  imports: [RouterLink, Icon, TranslatePipe, LanguageSwitch, ThemeSwitch],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
 })

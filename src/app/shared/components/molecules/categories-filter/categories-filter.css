@@ -96,7 +96,7 @@
 }
 
 .filter[aria-pressed="true"] .counter {
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
 }
 

@@ -42,7 +42,7 @@
 .step.completed .step-circle {
   background: var(--color-gold-strong);
   border-color: var(--color-gold-strong);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .step.completed::after {
@@ -50,8 +50,8 @@
 }
 
 .step.active .step-circle {
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-gold-strong);
   border: 2px solid var(--color-gold-strong);
-  box-shadow: 0 0 0 4px rgb(138 106 43 / 0.15);
+  box-shadow: 0 0 0 4px var(--color-focus-halo);
 }
