@@ -1,0 +1,48 @@
+:host {
+  display: inline-flex;
+}
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem 0.125rem 0.125rem 0.625rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.lang-icon {
+  display: inline-flex;
+  margin-right: 0.25rem;
+  color: var(--color-muted);
+}
+
+.lang-btn {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition:
+    background-color var(--dur-hover) ease,
+    color var(--dur-hover) ease,
+    transform var(--dur-press) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lang-btn:active {
+  transform: scale(var(--press-scale-icon));
+}
+
+.lang-btn:hover {
+  color: var(--color-ink);
+}
+
+.lang-btn[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: #fff;
+}

@@ -26,7 +26,8 @@ export class GarmentRepository {
             notes: clot.notes,
             isFavorite: clot.is_favorite,
             imageUrl: clot.imageUrl,
-            isDirty: clot.is_dirty
+            isDirty: clot.is_dirty,
+            bucketPath: clot.bucket_path,
         };
     }
 
@@ -60,7 +61,7 @@ export class GarmentRepository {
         userId: string | undefined,
         blob: Blob | null,
         imageName: string,
-    ): Promise<void> {
+    ): Promise<string> {
         const path = await this.upldImagInBucket(blob, imageName);
         const { error } = await this.supaService.client
             .from("garment")
@@ -79,6 +80,7 @@ export class GarmentRepository {
                 is_dirty: item.isDirty
             });
         if (error) throw error;
+        return path;
     }
 
     async updateGarment(id: string, clot: Partial<ClothingItem>) {
@@ -97,13 +99,32 @@ export class GarmentRepository {
         if (error) throw error;
     }
 
+    /** Same change for many garments in a single request. */
+    async updateMany(ids: string[], patch: { is_favorite?: boolean; is_dirty?: boolean }) {
+        const { error } = await this.supaService.client
+            .from("garment")
+            .update(patch)
+            .in("id", ids);
+        if (error) throw error;
+    }
+
+    /** Deletes many rows, then their images, in two requests. */
+    async removeMany(ids: string[], paths: string[]) {
+        const { error } = await this.supaService.client
+            .from("garment")
+            .delete()
+            .in("id", ids);
+        if (error) throw error;
+        if (paths.length) await this.delImagFromBucket(paths);
+    }
+
     async removeClots(id: string, path: string[]) {
         const { error } = await this.supaService.client
             .from("garment")
             .delete()
             .eq("id", id);
         if (error) throw error;
-        await this.delImagFromBucket(path);
+        if (path.length) await this.delImagFromBucket(path);
     }
 
     async delImagFromBucket(path: string[]) {

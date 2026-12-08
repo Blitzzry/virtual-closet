@@ -9,7 +9,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all .25s ease;
+  transition: background-color 180ms ease, transform 160ms var(--ease-out);
   box-shadow:
     0 4px 12px rgba(196, 168, 106, .18);
 }
@@ -30,7 +30,7 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all .25s ease;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .log-in-btn:hover {

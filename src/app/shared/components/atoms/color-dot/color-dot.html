@@ -1,6 +1,6 @@
-@if (isArray(colors)) {
-@for (item of colors; track $index) {
-<div [style.background-color]="item" [style.height]="colorSize" [style.width]="colorSize" class="color-dot"></div>
-}} @else {
-<div [style.background-color]="colors" [style.height]="colorSize" [style.width]="colorSize" class="color-dot"></div>
-}
+<div class="flex flex-wrap gap-1.5" role="group" [attr.aria-label]="label">
+  @for (item of list; track $index) {
+  <span class="color-dot" role="img" [attr.aria-label]="item" [attr.title]="item"
+    [style.background-color]="item" [style.height]="colorSize" [style.width]="colorSize"></span>
+  }
+</div>

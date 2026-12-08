@@ -1,33 +1,41 @@
-import { Component, Input, Output } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Icon } from '../../../atoms/icon/icons';
-import { AuthService } from '../../../../../core/services/auht.service';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '../../../../../core/services/auht.service';
+import { Icon } from '../../../atoms/icon/icons';
+import { LanguageSwitch } from '../../../molecules/language-switch/language-switch';
 
 @Component({
   selector: 'app-log-in-form',
-  imports: [FormsModule, RouterLink, TranslatePipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, Icon, LanguageSwitch],
   templateUrl: './log-in-form.html',
   styleUrl: './log-in-form.css',
 })
 export class LogInForm {
   constructor(public authService: AuthService, private router: Router) { }
-  @Input() userRegistered: boolean = false;
-  @Output() closeWindow: any;
+
   rememberMe: boolean = false;
-  name: string = '';
   email: string = '';
   password: string = '';
-  confirmPassword: string = "";
+  submitting = false;
+  errorKey: string | null = null;
+
   async logIn(email: string, password: string): Promise<void> {
-    try {
-      await this.authService.logIn(email, password)
-
-      this.router.navigate([''])
-
+    this.errorKey = null;
+    if (!email || !password) {
+      this.errorKey = 'AUTH.REQUIRED_FIELDS';
+      return;
     }
-  catch (error){
-    console.log(error)
-  }}
+    this.submitting = true;
+    try {
+      await this.authService.logIn(email, password);
+      this.router.navigate(['']);
+    } catch (error) {
+      console.log(error);
+      this.errorKey = 'AUTH.LOGIN_ERROR';
+    } finally {
+      this.submitting = false;
+    }
+  }
 }

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { StepperIndicator } from './stepper-indicator';
 
@@ -9,6 +10,7 @@ describe('StepperIndicator', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [StepperIndicator],
+      providers: [provideTranslateService()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(StepperIndicator);

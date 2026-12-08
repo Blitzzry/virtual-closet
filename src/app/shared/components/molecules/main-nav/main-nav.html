@@ -1,0 +1,36 @@
+<nav class="main-nav" [attr.aria-label]="'NAV.MAIN' | translate">
+  <a routerLink="/" class="nav-logo logo" [attr.aria-label]="'COMMON.APP_NAME' | translate">G</a>
+
+  <ul class="nav-list" role="list">
+    <li>
+      <a routerLink="/" [queryParams]="{}" class="nav-item" [attr.aria-current]="active === 'home' ? 'page' : null">
+        <app-icon [name]="'home'" [size]="'sm'"></app-icon>
+        <span>{{ 'NAV.HOME' | translate }}</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/" [queryParams]="{ view: 'closet' }" class="nav-item"
+        [attr.aria-current]="active === 'closet' ? 'page' : null">
+        <app-icon [name]="'closet'" [size]="'sm'"></app-icon>
+        <span>{{ 'NAV.CLOSET' | translate }}</span>
+      </a>
+    </li>
+    <li class="nav-fab-slot">
+      <button type="button" class="nav-fab" (click)="upload.emit()" [attr.aria-label]="'CLOSET.UPLOAD_GARMENT' | translate">
+        <app-icon [name]="'plus'" [size]="'xs'"></app-icon>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="nav-item" (click)="outfit.emit()" aria-haspopup="dialog">
+        <app-icon [name]="'stars'" [size]="'sm'"></app-icon>
+        <span>{{ 'NAV.OUTFIT_SHORT' | translate }}</span>
+      </button>
+    </li>
+    <li class="nav-profile-slot">
+      <button type="button" class="nav-item" (click)="profile.emit()" aria-haspopup="dialog">
+        <app-icon [name]="'user'" [size]="'sm'"></app-icon>
+        <span>{{ 'NAV.PROFILE' | translate }}</span>
+      </button>
+    </li>
+  </ul>
+</nav>

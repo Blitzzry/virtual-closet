@@ -57,6 +57,17 @@ export class CategoriesFilter implements OnChanges {
       .length;
   });
 
+  hasActiveFilters = computed(
+    () =>
+      this.clothingService.selectedCategories().size > 0 ||
+      this.clothingService.filterByFavorite() ||
+      this.clothingService.filterByDirty(),
+  );
+
+  clearFilters() {
+    this.clothingService.clearFilters();
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     this.categories = Object.entries(this.categoryCounter) as [
       ClothingCategory,

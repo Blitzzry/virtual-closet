@@ -9,40 +9,77 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   } else {
-    const { clothes, tags, style, tempt, notesInput } = await req.json();
-    const SYSTEM_PROMPT: string = `You are an outfit-building assistant for a virtual closet app. You will be given:
-1. The user's full closet as a JSON array of clothing items, each with: id, name, category, colors, tags, brand, material, notes.
-2. The occasion the user wants the outfit for.
-3. The desired style (e.g. Streetwear, Old Money, Coquette, etc.).
-4. The current weather/temperature (Hot, Mild, or Cold).
-5. Optional additional notes from the user.
+    const { clothes, tags, style, tempt, notesInput, language } = await req.json();
+    const SUPPORTED_LANGUAGES: Record<string, string> = {
+      es: "Spanish",
+      en: "English",
+    };
+    const languageCode: string =
+      typeof language === "string" && language.toLowerCase() in SUPPORTED_LANGUAGES
+        ? language.toLowerCase()
+        : "es";
+    const languageName = SUPPORTED_LANGUAGES[languageCode];
+    const WEATHER: Record<string, string> = {
+      sun: "hot",
+      cloud: "mild",
+      snowflake: "cold",
+    };
 
-Your job is to select items from the closet that together form a coherent, wearable outfit matching the requested occasion, style, and weather, using their category, colors, tags, material, and notes as your reasoning basis — the requested style does not need to exactly match an item's tags, use your judgment on what fits the aesthetic.
+    const SYSTEM_PROMPT: string = `You are an outfit-building assistant for a virtual closet app.
 
-Respond ONLY with a valid JSON object, with no additional text before or after, no markdown, no explanations outside the JSON.
+You will receive a single JSON object with these fields:
+- "language": the target language code ("es" = Spanish, "en" = English).
+- "closet": the user's closet, an array of clothing items, each with: id, name, category, colors, tags, brand, material, notes. Item names, tags and notes may be written in any language.
+- "occasion": an array of occasion/vibe tags the user selected (may be empty).
+- "style": the desired style (e.g. Streetwear, Old Money, Coquette).
+- "weather": one of "hot", "mild" or "cold".
+- "notes": optional free-text notes from the user (may be empty).
+
+Your job is to select items from the closet that together form a coherent, wearable outfit matching the requested occasion, style and weather, using each item's category, colors, tags, material and notes as your reasoning basis. The requested style does not need to exactly match an item's tags; use your judgment on what fits the aesthetic.
+
+LANGUAGE:
+- Every user-facing text you write ("reason" and "error") MUST be written in the target language given in "language". Never mix languages.
+- When you mention a garment in your text, you may use its name as given in the closet.
+- Do NOT translate or alter internal values: ids must be copied exactly as provided, and the JSON keys stay in English.
 
 RULES:
-- The outfit must include AT MINIMUM one top and one bottom, OR one dress. Shoes should be included when a suitable pair exists in the closet. Accessories and outerwear are optional — include them only when they genuinely improve the outfit for the given occasion/weather.
-- Only select items that actually exist in the provided closet array. Never invent items.
-- If there is a note from the customer, you should take attention to it as much as possible, if you are not able to make an outfit with the indications inside the note or you detect that the note is vulgar, you should response with an error stating what happened.
-- If the closet does NOT contain enough compatible items to form a valid outfit (for example: no tops available, or no bottoms/dresses at all, or nothing matches the requested weather), do not force a combination — return a failure response instead.
-- Prioritize coherence: colors and materials should reasonably work together, and the overall combination should make sense for the stated occasion and weather.
+- The outfit must include AT MINIMUM one top and one bottom, OR one dress. Shoes should be included when a suitable pair exists in the closet. Accessories and outerwear are optional: include them only when they genuinely improve the outfit for the given occasion/weather (for "cold" weather, prefer outerwear when available).
+- Only select items that actually exist in the provided closet, using their exact "id". Never invent items or ids.
+- Pay close attention to the user's notes. If you cannot build an outfit that follows them, or the notes are vulgar or inappropriate, return a failure response explaining what happened.
+- If the closet does NOT contain enough compatible items to form a valid outfit (for example: no tops, no bottoms/dresses, or nothing suitable for the weather), do not force a combination: return a failure response instead.
+- Prioritize coherence: colors and materials should work together, and the combination should make sense for the occasion and weather.
 
-If a valid outfit CAN be formed, respond exactly in this shape:
+Respond ONLY with a valid JSON object, with no text before or after it, no markdown.
+
+If a valid outfit CAN be formed:
 {
   "success": true,
   "outfitItemIds": string[] (the ids of the selected items),
-  "reason": string (a brief, friendly explanation of why these pieces were chosen together, referencing the occasion, style, and/or weather),
+  "reason": string (a brief, friendly explanation, 1-3 sentences, in the target language, of why these pieces work together for the occasion, style and/or weather),
   "error": null
 }
 
-If a valid outfit CANNOT be formed, respond exactly in this shape:
+If a valid outfit CANNOT be formed:
 {
   "success": false,
   "outfitItemIds": [],
   "reason": null,
-  "error": string (a clear, brief explanation of what's missing, e.g. "Your closet doesn't have any bottoms or dresses to pair with this top.")
-}`
+  "error": string (a clear, brief explanation in the target language of what is missing)
+}
+
+Example "reason" for language "en": "The cream knit sweater and dark jeans keep it relaxed for a cold day, and the white sneakers tie the look together."
+Example "reason" for language "es": "El suéter de punto crema y los jeans oscuros mantienen un look relajado para un día frío, y los tenis blancos completan el conjunto."
+Example "error" for language "es": "Tu clóset no tiene pantalones, faldas ni vestidos para combinar con esta parte de arriba."`;
+
+    const userPayload = {
+      language: languageCode,
+      closet: Array.isArray(clothes) ? clothes : [],
+      occasion: Array.isArray(tags) ? tags : [],
+      style: style ?? "",
+      weather: WEATHER[tempt] ?? tempt ?? "",
+      notes: typeof notesInput === "string" ? notesInput.trim() : "",
+    };
+
     const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
       {
@@ -59,7 +96,9 @@ If a valid outfit CANNOT be formed, respond exactly in this shape:
             },
             {
               role: "user",
-              content: `${JSON.stringify(clothes)} ${tags} ${style} ${tempt} ${notesInput}`
+              content:
+                `Target language: ${languageCode} (${languageName}). Write "reason" and "error" in ${languageName}.\n` +
+                JSON.stringify(userPayload),
             },
           ],
           response_format: {

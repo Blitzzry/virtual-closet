@@ -1,27 +1,53 @@
-<div class="w-full h-screen justify-center flex mt-10">
-    <div class="w-92 absolute flex flex-col items-center justify-center p-6 rounded-lg bg-white shadow-md border-black border">
-        <button [routerLink]="['/']" class="self-end text-lg cursor-pointer">
-            x
-        </button>
-        <h1 class="text-2xl font-semibold text-gray-800">{{'AUTH.BRAND_TITLE' | translate}}</h1>
-        <span class="mb-3">{{'AUTH.CREATE_ACCOUNT' | translate}}</span>
-        <div class="flex flex-col gap-1.5">
-            <span class="text-sm">{{'AUTH.EMAIL' | translate}}</span>
-            <input type="email" [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate" [(ngModel)]="email" />
-            <span class="text-sm">{{'AUTH.PASSWORD' | translate}}</span>
-            <input type="password" [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | translate" [(ngModel)]="password" />
-            <div class="grid grid-cols-2 w-auto gap-14">
-                <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5C554C;">
-                    <input [(ngModel)]="rememberMe" type="checkbox"
-                        style="width:14px;height:14px;accent-color:#C4A86A;" />
-                    {{'AUTH.REMEMBER_ME' | translate}}
-                </label>
-                <button class="text-sm text-gray-600 hover:underline mt-1 justify-self-end">{{'AUTH.FORGOT_PASSWORD' | translate}}</button>
-            </div>
-            <button class="sign-up-btn my-2" (click)="logIn(email, password)">{{'AUTH.LOGIN_BUTTON' | translate}}</button>
-        </div>
-        <div class="flex flex-col gap-2 items-center w-full">
-            <span class="text-sm mt-1">{{'AUTH.NO_ACCOUNT' | translate}} <a [routerLink]="['/signUp']" class="signIn hover:underline">{{'AUTH.SIGN_UP_LINK' | translate}}</a></span>
-        </div>
+<main id="main" class="auth">
+  <div class="auth-top">
+    <a routerLink="/" class="btn btn-ghost auth-back">
+      <app-icon [name]="'chevron-right'" [size]="'sm'" class="rotate-180"></app-icon>
+      {{ 'COMMON.BACK' | translate }}
+    </a>
+    <app-language-switch></app-language-switch>
+  </div>
+
+  <section class="auth-card card" aria-labelledby="auth-title">
+    <span class="logo">{{ 'AUTH.BRAND_TITLE' | translate }}</span>
+    <div>
+      <h1 id="auth-title" class="auth-title">{{ 'AUTH.WELCOME_BACK' | translate }}</h1>
+      <p class="text-supporting mt-1">{{ 'AUTH.LOGIN_SUBTITLE' | translate }}</p>
     </div>
-</div>
+
+    <form class="auth-form" (ngSubmit)="logIn(email, password)" novalidate>
+      <div class="field">
+        <label class="field-label" for="login-email">{{ 'AUTH.EMAIL' | translate }}</label>
+        <input id="login-email" name="email" type="email" class="input" autocomplete="email" inputmode="email" required
+          [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | translate" [(ngModel)]="email" [attr.aria-invalid]="errorKey ? true : null"
+          [attr.aria-describedby]="errorKey ? 'login-error' : null" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="login-password">{{ 'AUTH.PASSWORD' | translate }}</label>
+        <input id="login-password" name="password" type="password" class="input" autocomplete="current-password" required
+          [(ngModel)]="password" [attr.aria-invalid]="errorKey ? true : null"
+          [attr.aria-describedby]="errorKey ? 'login-error' : null" />
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <label class="remember">
+          <input name="remember" [(ngModel)]="rememberMe" type="checkbox" />
+          {{ 'AUTH.REMEMBER_ME' | translate }}
+        </label>
+        <button type="button" class="link text-sm">{{ 'AUTH.FORGOT_PASSWORD' | translate }}</button>
+      </div>
+
+      @if (errorKey) {
+      <p id="login-error" class="form-error" role="alert">{{ errorKey | translate }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary btn-lg w-full" [disabled]="submitting">
+        {{ (submitting ? 'AUTH.LOADING' : 'AUTH.LOGIN_BUTTON') | translate }}
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      {{ 'AUTH.NO_ACCOUNT' | translate }}
+      <a routerLink="/signUp" class="link">{{ 'AUTH.SIGN_UP_LINK' | translate }}</a>
+    </p>
+  </section>
+</main>

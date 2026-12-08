@@ -7,9 +7,12 @@ export class AuthService {
     constructor(private supaService: SupabaseService) {
         this.supaService.client.auth.getSession().then(({ data }) => {
             this.currentUser.set(data.session?.user ?? null)
+            this.authReady.set(true)
         });
     }
     currentUser = signal<User | null>(null);
+    /** True once the stored session has been checked — avoids flashing the landing page for signed-in users. */
+    authReady = signal<boolean>(false);
     userIsLoggedIn = computed(() => this.currentUser() !== null);
 
     async signUp(name: string, email: string, password: string) {

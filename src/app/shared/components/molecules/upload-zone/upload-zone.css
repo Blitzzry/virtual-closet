@@ -1,9 +1,77 @@
-.gold{
-    color: #E3B873;
+:host {
+  display: block;
 }
 
-.card {
-    background-color: rgb(239, 238, 238);
-    border-radius: 16px;
-    padding: 25px 0;
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 220px;
+  padding: 2rem 1.5rem;
+  border: 2px dashed var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-cream);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) ease,
+    border-color var(--dur-hover) ease,
+    transform var(--dur-press) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dropzone:active {
+  transform: scale(var(--press-scale-card));
+}
+
+/* Icon lifts while a file hovers over the zone: "drop it here" */
+.dropzone-icon {
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+
+.dropzone.is-dragging .dropzone-icon {
+  transform: translateY(calc(var(--rise) * -0.75)) scale(calc(2 - var(--pop-from)));
+}
+
+.dropzone:hover,
+.dropzone.is-dragging {
+  background: var(--color-gold-soft);
+  border-color: var(--color-gold-strong);
+}
+
+/* The real input is visually hidden; show focus on the whole zone */
+.dropzone:focus-within {
+  outline: 2px solid var(--color-gold-strong);
+  outline-offset: 2px;
+}
+
+.dropzone-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-gold-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.dropzone-text {
+  max-width: 18rem;
+  color: var(--color-ink-soft);
+  font-weight: 500;
+}
+
+.dropzone-link {
+  color: var(--color-gold-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dropzone-hint {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
 }

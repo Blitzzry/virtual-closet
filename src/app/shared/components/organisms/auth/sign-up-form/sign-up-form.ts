@@ -1,36 +1,47 @@
-import { Component, Input, Output } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Icon } from '../../../atoms/icon/icons';
-import { AuthService } from '../../../../../core/services/auht.service';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-
+import { AuthService } from '../../../../../core/services/auht.service';
+import { Icon } from '../../../atoms/icon/icons';
+import { LanguageSwitch } from '../../../molecules/language-switch/language-switch';
 
 @Component({
   selector: 'app-sign-up-form',
-  imports: [FormsModule, Icon, RouterLink, TranslatePipe],
+  imports: [FormsModule, Icon, RouterLink, TranslatePipe, LanguageSwitch],
   templateUrl: './sign-up-form.html',
   styleUrl: './sign-up-form.css',
 })
 export class SignUpForm {
   constructor(public authService: AuthService) { }
-  @Input() userRegistered: boolean = false;
-  @Output() closeWindow: any;
+
   name: string = '';
   email: string = '';
   password: string = '';
   confirmPassword: string = "";
+  passwInc: boolean = false;
+  submitting = false;
+  errorKey: string | null = null;
 
-  passwInc: boolean = false
   async signUp(email: string, password: string, confirmPassword: string, name: string) {
+    this.errorKey = null;
+    this.passwInc = false;
+    if (!email || !password || !name) {
+      this.errorKey = 'AUTH.REQUIRED_FIELDS';
+      return;
+    }
+    if (password !== confirmPassword) {
+      this.passwInc = true;
+      return;
+    }
+    this.submitting = true;
     try {
-      if (password == confirmPassword) {
-        await this.authService.signUp(name, email, password)
-      } else {
-        this.passwInc = true
-      }
+      await this.authService.signUp(name, email, password);
     } catch (error) {
-      console.log(error)
+      console.log(error);
+      this.errorKey = 'AUTH.SIGNUP_ERROR';
+    } finally {
+      this.submitting = false;
     }
   }
 }

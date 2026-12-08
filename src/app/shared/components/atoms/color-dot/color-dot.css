@@ -1,11 +1,9 @@
-.color-dot{
-  width: 16px;
-  height: 16px;
+:host {
+  display: block;
+}
 
+.color-dot {
   border-radius: 50%;
-
-  border: 1px solid white;
-
-  box-shadow:
-    0 0 0 1px rgba(0,0,0,.08);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgb(31 27 20 / 0.18);
 }

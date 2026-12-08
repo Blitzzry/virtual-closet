@@ -31,22 +31,31 @@ export class OutfitMaker implements OnInit, OnDestroy {
     this.close.emit()
   }
 
+  phase = computed(() => {
+    const step = this.clothingService.outfitMakrStep();
+    return step === 'result' ? 'completed' : step === 'isLoading' ? 'first' : 'zero';
+  });
+
+  weatherIcon(value: string): 'sun' | 'cloud' | 'snowflake' {
+    return value === 'sun' || value === 'cloud' || value === 'snowflake' ? value : 'cloud';
+  }
+
+  weatherLabel(value: string): string {
+    return value === 'sun' ? 'OUTFIT.WEATHER_HOT' : value === 'snowflake' ? 'OUTFIT.WEATHER_COLD' : 'OUTFIT.WEATHER_MILD';
+  }
+
   aiOutfit = computed(() => {
     return this.clothingService.outfitMakerResponse();
   });
 
   addTag(tag: string) {
-    if (this.tagsSelected.length == 3 || this.tagsSelected.includes(tag)) {
+    if (this.tagsSelected.includes(tag)) {
       this.tagsSelected = this.tagsSelected.filter((el) => el !== tag);
-      return this.tagsSelected;
-    }
-    if (this.tagsSelected.find((el) => el == tag)) {
-      this.tagsSelected = this.tagsSelected.filter((el) => el !== tag);
-      return this.tagsSelected;
-    } else {
-      return this.tagsSelected.push(tag);
+    } else if (this.tagsSelected.length < 3) {
+      this.tagsSelected = [...this.tagsSelected, tag];
     }
   }
+
   ngOnInit(): void {
     this.renderer.addClass(document.body, 'no-scroll');
   }

@@ -1,0 +1,7 @@
+<div class="lang" role="group" [attr.aria-label]="'NAV.LANGUAGE' | translate">
+  <app-icon [name]="'world'" [size]="'sm'" class="lang-icon"></app-icon>
+  @for (l of languages; track l.code) {
+  <button type="button" class="lang-btn" [attr.aria-pressed]="current() === l.code" [attr.lang]="l.code"
+    [attr.aria-label]="l.name" (click)="change(l.code)">{{ l.code.toUpperCase() }}</button>
+  }
+</div>

@@ -1,72 +1,117 @@
-<div class="w-full card flex flex-col gap-4 p-4">
+<section class="detail card" aria-labelledby="detail-title">
+  <header class="detail-header">
+    <p class="eyebrow">{{ 'DETAIL.TITLE' | translate }}</p>
+    <button type="button" class="btn-icon" (click)="closeModal()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <app-icon [name]="'x'" [size]="'sm'"></app-icon>
+    </button>
+  </header>
+
+  <div class="detail-media">
+    <img [src]="clot.imageUrl" [alt]="clot.name" width="300" height="400" />
+    <div class="detail-media-actions">
+      <app-favorite-button [isFavorite]="clot.isFavorite" (btnAction)="addGrmtFav()"
+        [label]="'CARD.FAVORITE' | translate"></app-favorite-button>
+      <button type="button" class="btn-icon" [attr.aria-pressed]="editing" (click)="toggleEdit()"
+        [attr.aria-label]="'COMMON.EDIT' | translate" [attr.title]="'COMMON.EDIT' | translate">
+        <app-icon [name]="'edit'" [size]="'sm'"></app-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    @if (editing) {
     <div class="flex flex-col gap-3">
-        <div class="flex items-center gap-2">
-            <div class="flex flex-col gap-1">
-                <button class="flex items-center edit-btn p-4 md:p-1.5!" (click)="toggleEdit()">
-                    <app-icon [size]="'xs'" [name]="'edit'"></app-icon>
-                </button>
-                <app-favorite-button [isFavorite]="clot.isFavorite" (btnAction)="addGrmtFav()" 
-                padding="px-4 py-7 md:px-1.5!" [size]="'xs'"></app-favorite-button>
-            </div>
-            <img [src]="this.clot.imageUrl" [alt]="'COMMON.GARMENT_IMAGE_ALT' | translate"
-                class="clothing-card object-fill h-64 flex-1 py-4 md:py-1 shrink min-h-xl">
-        </div>
-        <div class="flex flex-col">
-            @if (editing) {
-            <div class="flex flex-col gap-1.5">
-                <input class="form-input garment-name" (input)="onNameChange($event)" [value]="this.clot.name">
-                <input class="form-input brand-text font-normal! text-xs!" (input)="onBrandChange($event)"
-                    [value]="clot.brand">
-                <select [ngModel]="clot.category" (ngModelChange)="onCategoryChange($event)">
-                    @for (item of clothingCategories; track $index) {
-                    <option class="form-select" [ngValue]="item">{{item}}</option>
-                    }
-                </select>
-            </div>
-            } @else {
-            <span class="garment-name">{{this.clot.name}}</span>
-            <span class="brand-text mb-1">{{ clot.brand }}</span>
-            <app-badge [text]="this.clot.category" class="flex"></app-badge>
-            }
-        </div>
-        <div class="flex flex-col gap-0.5">
-            <p class="field-label">{{'GARMENT_FIELDS.COLORS' | translate}}</p>
-            <app-color-dot [colors]="this.clot.colors" [colorSize]="'18px'" class="flex gap-0.5"></app-color-dot>
-        </div>
-        <div class="flex flex-col gap-0.5">
-            <p class="field-label">{{'GARMENT_FIELDS.SUGGESTED_TAGS' | translate}}</p>
-            <app-suggested-tags [tags]="this.clot.tags" class="flex gap-1"></app-suggested-tags>
-        </div>
-        <div class="flex flex-col gap-0.5">
-            <p class="field-label">{{'GARMENT_FIELDS.MATERIAL' | translate}}</p>
-            @if (editing) {
-            <input class="form-input" (input)="onMaterialChange($event)" [value]="this.clot.material">
-            } @else {
-            <span class="text-sm">{{this.clot.material}}</span>
-            }
-        </div>
-        <div class="flex flex-col gap-0.5">
-            <p class="field-label">{{'GARMENT_FIELDS.AI_NOTES' | translate}}</p>
-            @if (editing) {
-            <textarea (input)="onNoteChange($event)" class="mt-2">
-                {{ this.clot.notes }}
-            </textarea>
-            } @else {
-            <span class="text-sm">{{this.clot.notes}}</span>
-            }
-        </div>
+      <div class="field">
+        <label class="field-label" for="detail-name">{{ 'GARMENT_FIELDS.NAME' | translate }}</label>
+        <input id="detail-name" class="input" (input)="onNameChange($event)" [value]="clot.name">
+      </div>
+      <div class="field">
+        <label class="field-label" for="detail-brand">{{ 'GARMENT_FIELDS.BRAND' | translate }}</label>
+        <input id="detail-brand" class="input" (input)="onBrandChange($event)" [value]="clot.brand">
+      </div>
+      <div class="field">
+        <label class="field-label" for="detail-category">{{ 'GARMENT_FIELDS.CATEGORY' | translate }}</label>
+        <select id="detail-category" class="select" [ngModel]="clot.category" (ngModelChange)="onCategoryChange($event)">
+          @for (item of clothingCategories; track item) {
+          <option [ngValue]="item">{{ categoryLabels[item] | translate }}</option>
+          }
+        </select>
+      </div>
     </div>
-    <div class="flex gap-1 mt-2 px-3 bg-white justify-around">
-        <button class="w-full flex items-center py-3! px-1! xl:py-2! xl:px-2! secondary-btn gap-1.5 justify-center"
-            (click)="closeModal()">
-            <span>{{'COMMON.CLOSE' | translate}}</span>
-        </button>
-        @if (editing == true){
-        <button (click)="saveClt(clot.id, editedNote(), editedName(), editedMaterial(), editedCategory(), editedBrand())"
-            class="flex text-sm w-full py-3! xl:py-2! xl:px-2! items-center save-btn gap-1.5">
-            <span>{{'COMMON.SAVE_TO_CLOSET' | translate}}</span>
-            <app-icon [name]="'save'"></app-icon>
-        </button>
-        }
+    } @else {
+    <div class="flex flex-col gap-1">
+      <h2 id="detail-title" class="detail-name">{{ clot.name }}</h2>
+      @if (clot.brand) {
+      <p class="detail-brand">{{ clot.brand }}</p>
+      }
+      <app-badge [text]="clot.category" class="mt-1"></app-badge>
     </div>
-</div>
+    }
+
+    <div class="field">
+      <p class="field-label">{{ 'GARMENT_FIELDS.COLORS' | translate }}</p>
+      <app-color-dot [colors]="clot.colors" [colorSize]="'20px'" [label]="'GARMENT_FIELDS.COLORS' | translate"></app-color-dot>
+    </div>
+
+    @if (clot.tags.length) {
+    <div class="field">
+      <p class="field-label">{{ 'GARMENT_FIELDS.SUGGESTED_TAGS' | translate }}</p>
+      <app-suggested-tags [tags]="clot.tags" class="flex flex-wrap gap-1.5"></app-suggested-tags>
+    </div>
+    }
+
+    <div class="field">
+      @if (editing) {
+      <label class="field-label" for="detail-material">{{ 'GARMENT_FIELDS.MATERIAL' | translate }}</label>
+      <input id="detail-material" class="input" (input)="onMaterialChange($event)" [value]="clot.material">
+      } @else {
+      <p class="field-label">{{ 'GARMENT_FIELDS.MATERIAL' | translate }}</p>
+      <p class="text-sm">{{ clot.material || '—' }}</p>
+      }
+    </div>
+
+    <div class="field">
+      @if (editing) {
+      <label class="field-label" for="detail-notes">{{ 'GARMENT_FIELDS.AI_NOTES' | translate }}</label>
+      <textarea id="detail-notes" class="textarea" (input)="onNoteChange($event)" [value]="clot.notes"></textarea>
+      } @else {
+      <p class="field-label">{{ 'GARMENT_FIELDS.AI_NOTES' | translate }}</p>
+      <p class="text-supporting">{{ clot.notes || '—' }}</p>
+      }
+    </div>
+  </div>
+
+  <footer class="detail-footer">
+    @if (confirmingDelete) {
+    <div class="confirm rise-in" role="alert">
+      <p class="text-sm font-medium">{{ 'DETAIL.DELETE_CONFIRM' | translate }}</p>
+      <div class="flex gap-2">
+        <button type="button" id="confirm-cancel" class="btn btn-secondary flex-1" (click)="cancelDelete()">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button type="button" class="btn btn-danger flex-1" (click)="deleteGarment()">
+          <app-icon [name]="'trash'" [size]="'sm'"></app-icon>
+          {{ 'DETAIL.DELETE' | translate }}
+        </button>
+      </div>
+    </div>
+    } @else if (editing) {
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-secondary flex-1" (click)="toggleEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <button type="button" class="btn btn-primary flex-1"
+        (click)="saveClt(clot.id, editedNote(), editedName(), editedMaterial(), editedCategory(), editedBrand())">
+        <app-icon [name]="'save'" [size]="'sm'"></app-icon>
+        {{ 'COMMON.SAVE_CHANGES' | translate }}
+      </button>
+    </div>
+    } @else {
+    <div class="flex gap-2">
+      <button type="button" id="delete-trigger" class="btn btn-ghost delete-trigger" (click)="askDelete()">
+        <app-icon [name]="'trash'" [size]="'sm'"></app-icon>
+        {{ 'DETAIL.DELETE' | translate }}
+      </button>
+      <button type="button" class="btn btn-secondary flex-1" (click)="closeModal()">{{ 'COMMON.CLOSE' | translate }}</button>
+    </div>
+    }
+  </footer>
+</section>

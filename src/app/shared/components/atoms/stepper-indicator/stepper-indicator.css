@@ -1,66 +1,57 @@
-.upload-steps{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    margin-bottom:24px;
+.upload-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
 }
 
-.step{
-    position:relative;
-
-    display:flex;
-    align-items:center;
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.step:not(:last-child)::after{
-    content:"";
-
-    width:60px;
-    height:2px;
-
-    margin:0 8px;
-
-    background:#E9E3DA;
+.step:not(:last-child)::after {
+  content: "";
+  /* Shrinks on narrow sheets so all steps fit beside the close button */
+  width: clamp(16px, 8vw, 48px);
+  height: 2px;
+  margin: 0 clamp(4px, 1.5vw, 8px);
+  background: var(--color-line);
 }
 
-.step-circle{
-    width:24px;
-    height:24px;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    border-radius:50%;
-
-    background:#F3EFEB;
-
-    color:#B7ACA0;
-
-    font-size:12px;
-    font-weight:600;
-
-    transition:.25s ease;
+.step-circle {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-sunken);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition:
+    background-color var(--dur-enter) ease,
+    border-color var(--dur-enter) ease,
+    color var(--dur-enter) ease,
+    box-shadow var(--dur-enter) ease;
 }
 
-.step.completed .step-circle{
-    background:#C4A86A;
-
-    color:white;
+.step.completed .step-circle {
+  background: var(--color-gold-strong);
+  border-color: var(--color-gold-strong);
+  color: #fff;
 }
 
-.step.completed::after{
-    background:#C4A86A;
+.step.completed::after {
+  background: var(--color-gold-strong);
 }
 
-.step.active .step-circle{
-    background:white;
-
-    color:#C4A86A;
-
-    border:2px solid #C4A86A;
-
-    box-shadow:
-        0 0 0 4px rgba(196,168,106,.15);
+.step.active .step-circle {
+  background: #fff;
+  color: var(--color-gold-strong);
+  border: 2px solid var(--color-gold-strong);
+  box-shadow: 0 0 0 4px rgb(138 106 43 / 0.15);
 }

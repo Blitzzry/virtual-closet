@@ -11,4 +11,18 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class UploadZone {
   constructor(public ClothingService: ClothingService) {}
+
+  dragging = false;
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    this.dragging = true;
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.dragging = false;
+    const files = Array.from(event.dataTransfer?.files ?? []);
+    if (files.length) this.ClothingService.processFiles(files);
+  }
 }

@@ -1,10 +1,12 @@
-<div class="w-full flex flex-col items-center justify-center card">
-    <app-icon [name]="'hanger'" [size]="'lg'"></app-icon>
-    <div (click)="fileInput.click()" class="dropzone">
-        <p class="max-w-50 text-center">
-            {{'UPLOAD_ZONE.DROP_HINT_BEFORE' | translate}}
-            <span class="gold">{{'UPLOAD_ZONE.DROP_HINT_BROWSE' | translate}}</span>
-        </p>
-        <input #fileInput type="file" hidden (change)="ClothingService.onFileSelected($event)" class="w-full h-full"/>
-    </div>
-</div>
+<label class="dropzone" [class.is-dragging]="dragging" (dragover)="onDragOver($event)" (dragleave)="dragging = false"
+  (drop)="onDrop($event)">
+  <span class="dropzone-icon" aria-hidden="true">
+    <app-icon [name]="'hanger'" [size]="'md'"></app-icon>
+  </span>
+  <span class="dropzone-text">
+    {{ 'UPLOAD_ZONE.DROP_HINT_BEFORE' | translate }}
+    <span class="dropzone-link">{{ 'UPLOAD_ZONE.DROP_HINT_BROWSE' | translate }}</span>
+  </span>
+  <span class="dropzone-hint">{{ 'UPLOAD_ZONE.FORMATS' | translate }}</span>
+  <input type="file" accept="image/*" multiple class="sr-only" (change)="ClothingService.onFilesSelected($event)" />
+</label>

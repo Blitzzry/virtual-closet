@@ -7,10 +7,12 @@ import { Component, Input } from "@angular/core";
   styleUrl: "./color-dot.css",
 })
 export class ColorDot {
-  constructor() {}
   @Input() colors: string[] | string = ["gray"];
   @Input() colorSize: string = "16px";
-  isArray(value: any): boolean {
-    return Array.isArray(value);
+  /** Accessible name for the group, e.g. "Colores". */
+  @Input() label: string | null = null;
+
+  get list(): string[] {
+    return Array.isArray(this.colors) ? this.colors : [this.colors];
   }
 }
