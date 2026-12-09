@@ -1,34 +1,46 @@
 @if (style == 'home') {
-<div class="clothing-card md:w-48 md:h-62 py-2 flex flex-col">
-    <div class="z-10">
-        <div class="flex relative bg-gray-200 h-40 rounded-lg overflow-hidden py-2 items-center">
-            <div class="absolute top-2 right-3 flex gap-1">
-                <button [class.dirty]="isDirty" class="bg-white px-1! dirty-btn" (click)="dirtyGarment()">
-                    <app-icon [name]="isDirty ? 'washing-machine-fill' : 'washing-machine'"></app-icon>
-                </button>        
-                <app-favorite-button (btnAction)="addGrmtFav()" [isFavorite]="isFavorite"
-                    [size]="'xxs'"></app-favorite-button>
-                <button class="bg-white px-1!" (click)="deleteGarment()"><app-icon [name]="'trash'"></app-icon></button>
-            </div>
-            <img (click)="selClot()" [src]="imageUrl" alt="{{ name }}"
-                class="rounded-md object-hidden cursor-pointer" />
-            <app-badge class="absolute bottom-2 left-2" [text]="category"></app-badge>
-        </div>
-        <div class="px-2 h-12 my-1 flex items-center">
-            <h3 class="text-sm font-medium">{{ name }}</h3>
-        </div>
-        <app-color-dot [colors]="colors" class="flex my-1 px-2"></app-color-dot>
+<article class="garment-card" [class.is-selectable]="selectable" [class.is-selected]="selectable && selected">
+  <div class="garment-media">
+    <button type="button" class="garment-open" (click)="selClot()" (pointerdown)="onPressStart($event)"
+      (pointerup)="cancelPress()" (pointerleave)="cancelPress()" (pointercancel)="cancelPress()"
+      (contextmenu)="onContextMenu($event)"
+      [attr.aria-pressed]="selectable ? selected : null"
+      [attr.aria-label]="(selectable ? 'CARD.SELECT' : 'CARD.VIEW_DETAILS') | translate: { name: name }">
+      <img [src]="imageUrl" [alt]="name" loading="lazy" decoding="async" width="300" height="400" />
+    </button>
+    @if (selectable) {
+    <span class="select-check" aria-hidden="true">
+      <app-icon [name]="'check'" [size]="'xxs'"></app-icon>
+    </span>
+    }
+    <div class="garment-actions" [attr.inert]="selectable ? '' : null">
+      <button type="button" class="btn-icon action" [class.is-dirty]="isDirty" [attr.aria-pressed]="isDirty"
+        [attr.aria-label]="'CARD.MARK_LAUNDRY' | translate" [attr.title]="'CARD.MARK_LAUNDRY' | translate"
+        (click)="dirtyGarment()">
+        <app-icon [name]="isDirty ? 'washing-machine-fill' : 'washing-machine'" [size]="'sm'"></app-icon>
+      </button>
+      <app-favorite-button class="action" (btnAction)="addGrmtFav()" [isFavorite]="isFavorite"
+        [label]="'CARD.FAVORITE' | translate"></app-favorite-button>
     </div>
-</div>
+    @if (isDirty) {
+    <span class="laundry-flag">{{ 'FILTERS.LAUNDRY' | translate }}</span>
+    }
+  </div>
+  <div class="garment-body">
+    <h3 class="garment-title">{{ name }}</h3>
+    <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
+      <app-badge [text]="category"></app-badge>
+      <app-color-dot [colors]="colors" [colorSize]="'14px'" [label]="'GARMENT_FIELDS.COLORS' | translate"></app-color-dot>
+    </div>
+  </div>
+</article>
 } @else {
-<div class=" flex w-xs h-42 gap-1 without-hover flex-col">
-    <div class="clothing-card flex w-full h-32 gap-1">
-        <img [src]="imageUrl" alt="{{ name }}" class="z-0 rounded-md h-32 w-32 wobject-hidden" />
-        <div class="px-2 h-12 my-1 flex flex-col gap-1">
-            <app-badge class="flex" [text]="category"></app-badge>
-            <h3 class="text-sm font-medium">{{ name }}</h3>
-            <app-suggested-tags [tags]="tags" class="flex gap-1 flex-wrap"></app-suggested-tags>
-        </div>
-    </div>
-</div>
+<article class="suggested-card">
+  <img [src]="imageUrl" [alt]="name" loading="lazy" decoding="async" width="112" height="140" />
+  <div class="flex min-w-0 flex-col gap-1.5 py-1">
+    <app-badge [text]="category"></app-badge>
+    <h3 class="garment-title">{{ name }}</h3>
+    <app-suggested-tags [tags]="tags" class="flex flex-wrap gap-1"></app-suggested-tags>
+  </div>
+</article>
 }

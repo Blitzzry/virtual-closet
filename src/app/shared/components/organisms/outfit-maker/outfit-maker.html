@@ -1,109 +1,136 @@
-@switch (clothingService.outfitMakrStep()){
-@case ('idle') {
-<div class="card">
-    <app-stepper-indicator [maxPhases]="3" [phase]="'zero'"></app-stepper-indicator>
-    <h1 class="text-2xl font-semibold">{{'OUTFIT.TITLE' | translate}}</h1>
-    <span class="description text-sm">{{'OUTFIT.DESCRIPTION' | translate}}</span>
-    <div class="grid grid-cols-2 gap-2">
-        <div class="mt-2">
-            <span class="section-title">{{'OUTFIT.TAGS' | translate}}</span>
-            <div class="max-h-62 overflow-scroll gap-1.5 flex flex-col mt-4 px-4">
-                @for (item of tagsList(); track $index) {
-                <button class="py-1 w-full form-btn" (click)="addTag(item)"
-                    [class.selected]="tagsSelected.find(el => el == item)">
-                    {{ item }}
-                </button>
-                }
-            </div>
-        </div>
-        <div class="mt-2">
-            <span class="section-title">{{'OUTFIT.STYLE' | translate}}</span>
-            <div class="max-h-62 overflow-scroll flex flex-col gap-1.5 mt-4 px-4">
-                @for (item of clothingService.styleList; track item; let ind = $index) {
-                <button class="py-1.5 px-2 w-full form-btn" (click)="styleSelected = item"
-                    [class.selected]="styleSelected == item">{{ item }}</button>
-                }
-            </div>
-        </div>
+<div class="dialog-panel">
+  <header class="dialog-header">
+    <app-stepper-indicator [maxPhases]="3" [phase]="phase()"></app-stepper-indicator>
+    <button type="button" class="btn-icon dialog-close" (click)="closeModal()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <app-icon [name]="'x'" [size]="'sm'"></app-icon>
+    </button>
+  </header>
+
+  @switch (clothingService.outfitMakrStep()) {
+  @case ('idle') {
+  <div class="dialog-body">
+    <div>
+      <h2 id="dialog-title" class="dialog-title">{{ 'OUTFIT.TITLE' | translate }}</h2>
+      <p class="text-supporting mt-2">{{ 'OUTFIT.DESCRIPTION' | translate }}</p>
     </div>
-    <span class="section-title">{{'OUTFIT.WEATHER' | translate}}</span>
-    <div class="grid grid-cols-3 gap-2 mt-2">
-        <button class="weather-btn py-7 flex flex-col gap-0.5" (click)="weatherSelected = 'sun'"
-            [class.selected-weather]="weatherSelected == 'sun'">
-            <app-icon [name]="'sun'"></app-icon>
-            {{'OUTFIT.WEATHER_HOT' | translate}}
+
+    <fieldset class="group">
+      <legend class="field-label">{{ 'OUTFIT.STYLE' | translate }}</legend>
+      <div class="chip-grid">
+        @for (item of clothingService.styleList; track item) {
+        <button type="button" class="chip-toggle" (click)="styleSelected = item"
+          [attr.aria-pressed]="styleSelected == item">{{ item }}</button>
+        }
+      </div>
+    </fieldset>
+
+    @if (tagsList().length) {
+    <fieldset class="group">
+      <legend class="field-label">
+        {{ 'OUTFIT.TAGS' | translate }}
+        <span class="legend-hint">{{ 'OUTFIT.TAGS_HINT' | translate: { count: tagsSelected.length } }}</span>
+      </legend>
+      <div class="chip-grid">
+        @for (item of tagsList(); track item) {
+        <button type="button" class="chip-toggle" (click)="addTag(item)"
+          [attr.aria-pressed]="tagsSelected.includes(item)"
+          [disabled]="tagsSelected.length >= 3 && !tagsSelected.includes(item)">{{ item }}</button>
+        }
+      </div>
+    </fieldset>
+    }
+
+    <fieldset class="group">
+      <legend class="field-label">{{ 'OUTFIT.WEATHER' | translate }}</legend>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" class="weather-btn" (click)="weatherSelected = 'sun'" [attr.aria-pressed]="weatherSelected == 'sun'">
+          <app-icon [name]="'sun'" [size]="'xs'"></app-icon>
+          {{ 'OUTFIT.WEATHER_HOT' | translate }}
         </button>
-        <button class="weather-btn py-7 flex flex-col gap-0.5" (click)="weatherSelected = 'cloud'"
-            [class.selected-weather]="weatherSelected == 'cloud'">
-            <app-icon [name]="'cloud'"></app-icon>
-            {{'OUTFIT.WEATHER_MILD' | translate}}
+        <button type="button" class="weather-btn" (click)="weatherSelected = 'cloud'" [attr.aria-pressed]="weatherSelected == 'cloud'">
+          <app-icon [name]="'cloud'" [size]="'xs'"></app-icon>
+          {{ 'OUTFIT.WEATHER_MILD' | translate }}
         </button>
-        <button class="weather-btn py-7 flex flex-col gap-0.5" (click)="weatherSelected = 'snowflake'"
-            [class.selected-weather]="weatherSelected == 'snowflake'">
-            <app-icon [name]="'snowflake'"></app-icon>
-            {{'OUTFIT.WEATHER_COLD' | translate}}
+        <button type="button" class="weather-btn" (click)="weatherSelected = 'snowflake'" [attr.aria-pressed]="weatherSelected == 'snowflake'">
+          <app-icon [name]="'snowflake'" [size]="'xs'"></app-icon>
+          {{ 'OUTFIT.WEATHER_COLD' | translate }}
         </button>
+      </div>
+    </fieldset>
+
+    <div class="group">
+      <label class="field-label" for="outfit-notes">{{ 'OUTFIT.NOTES' | translate }}</label>
+      <textarea id="outfit-notes" #notesInput class="textarea" [placeholder]="'OUTFIT.NOTES_PLACEHOLDER' | translate"></textarea>
     </div>
-    <div class="mt-2">
-        <span class="section-title">{{'OUTFIT.NOTES' | translate}}</span>
-        <textarea #notesInput class="mt-2"></textarea>
+  </div>
+
+  <footer class="dialog-footer">
+    <button type="button" class="btn btn-secondary" (click)="closeModal()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="button" class="btn btn-primary flex-1"
+      (click)="clothingService.outitMaker(tagsSelected, styleSelected, weatherSelected, notesInput.value)">
+      <app-icon [name]="'stars'" [size]="'sm'"></app-icon>
+      {{ 'OUTFIT.GENERATE_BUTTON' | translate }}
+    </button>
+  </footer>
+  }
+
+  @case ('isLoading') {
+  <div class="dialog-body loading-content" role="status" aria-live="polite">
+    <div class="loader-container" aria-hidden="true">
+      <div class="loader"></div>
+      <span class="sparkle sparkle-one">✦</span>
+      <span class="sparkle sparkle-two">✦</span>
     </div>
-    <div class="flex items-center gap-3">
-        <button class="secondary-btn w-full mt-3 py-2!" (click)="closeModal()">{{'COMMON.CANCEL' | translate}}</button>
-        <button class="primary-btn w-full mt-3 py-5!"
-            (click)="clothingService.outitMaker(tagsSelected, styleSelected, weatherSelected, notesInput.value)">
-            {{'OUTFIT.GENERATE_BUTTON' | translate}}
-        </button>
-    </div>
-</div>
-}
-@case ('isLoading') {
-<div class="card">
-    <app-stepper-indicator [maxPhases]="3" [phase]="'first'"></app-stepper-indicator>
-    <div class="loading-content">
-        <div class="loader-container">
-            <div class="loader"></div>
-            <span class="sparkle sparkle-one">✦</span>
-            <span class="sparkle sparkle-two">✦</span>
-        </div>
-        <h2>{{'OUTFIT.CREATING' | translate}}</h2>
-        <p>{{'COMMON.PROCESSING_HINT' | translate}}</p>
-    </div>
-</div>
-}
-@case ('result') {
-<div class="card max-w-lg overflow-scroll">
-    <app-stepper-indicator [maxPhases]="3" [phase]="'completed'"></app-stepper-indicator>
+    <h2 id="dialog-title" class="dialog-title">{{ 'OUTFIT.CREATING' | translate }}</h2>
+    <p class="text-supporting">{{ 'COMMON.PROCESSING_HINT' | translate }}</p>
+  </div>
+  }
+
+  @case ('result') {
+  <div class="dialog-body" aria-live="polite">
     @if (clothingService.outfitMakerResponse().success == true) {
-    <div class="flex gap-2">
-        <h1 class="text-2xl font-semibold">{{'OUTFIT.READY' | translate}}</h1>
-    </div>
-    <span class="max-w-46 ai-note">{{ clothingService.outfitMakerResponse().reason }}</span>
-    <div class="flex gap-2 my-3 tags">
-        @if (this.clothingService.paramsSelected.tags.length !== 0) {
-        <span class="flex items-center tag"><app-icon [name]="'hanger'"></app-icon>{{
-            this.clothingService.paramsSelected.tags }}</span>
+    <div>
+      <h2 id="dialog-title" class="dialog-title">{{ 'OUTFIT.READY' | translate }}</h2>
+      <div class="params">
+        @if (clothingService.paramsSelected.style) {
+        <span class="chip"><app-icon [name]="'dresses'" [size]="'xxs'"></app-icon>{{ clothingService.paramsSelected.style }}</span>
         }
-        <span class="flex items-center tag"><app-icon [name]="'dresses'"></app-icon>{{
-            this.clothingService.paramsSelected.style }}</span>
-        @if (this.clothingService.paramsSelected.tempt) {
-        <span class="flex items-center tag"><app-icon [name]="'arrow-bar-up'"></app-icon>{{
-            this.clothingService.paramsSelected.tempt }}</span>
+        @if (clothingService.paramsSelected.tempt) {
+        <span class="chip"><app-icon [name]="weatherIcon(clothingService.paramsSelected.tempt)" [size]="'xxs'"></app-icon>{{ weatherLabel(clothingService.paramsSelected.tempt) | translate }}</span>
         }
-    </div>
-    @if (this.clothingService.suggestedCloths().length !== 0){
-    <div [class.a-ton-of-clothes]="this.clothingService.suggestedCloths().length >= 3" class="gap-3 flex flex-col">
-        @for (item of this.clothingService.suggestedCloths(); track $index) {
-        <app-clothing-card class="w-auto" [category]="item.category" [colors]="item.colors" [imageUrl]="item.imageUrl"
-            [name]="item.name" [tags]="item.tags" (locknewClot)="item.id" (replaceCloth)="item.id"></app-clothing-card>
+        @for (t of clothingService.paramsSelected.tags; track t) {
+        @if (t) {<span class="chip"><app-icon [name]="'hanger'" [size]="'xxs'"></app-icon>{{ t }}</span>}
         }
+      </div>
     </div>
+
+    @if (clothingService.outfitMakerResponse().reason) {
+    <blockquote class="ai-note">
+      <app-icon [name]="'stars'" [size]="'xxs'" class="ai-note-icon"></app-icon>
+      {{ clothingService.outfitMakerResponse().reason }}
+    </blockquote>
     }
-    <button class="w-full primary-btn mt-1" (click)="closeModal()">{{'COMMON.FINISH' | translate}}</button>
+
+    @if (clothingService.suggestedCloths().length !== 0) {
+    <ul class="look" role="list">
+      @for (item of clothingService.suggestedCloths(); track item.id) {
+      <li>
+        <app-clothing-card [category]="item.category" [colors]="item.colors" [imageUrl]="item.imageUrl"
+          [name]="item.name" [tags]="item.tags"></app-clothing-card>
+      </li>
+      }
+    </ul>
+    }
     } @else {
-    <h1 class="text-2xl font-semibold">{{'COMMON.ERROR_TITLE' | translate}}</h1>
-    <span class="max-w-46 ai-note">{{ clothingService.outfitMakerResponse().error }}</span>
+    <div class="flex flex-col items-center text-center gap-2 py-4" role="alert">
+      <h2 id="dialog-title" class="dialog-title">{{ 'COMMON.ERROR_TITLE' | translate }}</h2>
+      <p class="text-supporting">{{ clothingService.outfitMakerResponse().error }}</p>
+    </div>
     }
+  </div>
+  <footer class="dialog-footer">
+    <button type="button" class="btn btn-primary flex-1" (click)="closeModal()">{{ 'COMMON.FINISH' | translate }}</button>
+  </footer>
+  }
+  }
 </div>
-}
-}

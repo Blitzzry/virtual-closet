@@ -1,0 +1,59 @@
+<div class="landing">
+  <header class="landing-header">
+    <span class="logo">{{ 'COMMON.APP_NAME' | translate }}</span>
+    <div class="flex items-center gap-2">
+      <app-theme-switch compact></app-theme-switch>
+      <app-language-switch></app-language-switch>
+      <a routerLink="/logIn" class="btn btn-ghost">{{ 'AUTH.LOGIN_LINK_SHORT' | translate }}</a>
+    </div>
+  </header>
+
+  <main id="main" class="landing-main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ 'LANDING.EYEBROW' | translate }}</p>
+        <h1 id="hero-title" class="hero-title">{{ 'LANDING.TITLE' | translate }}</h1>
+        <p class="hero-text">{{ 'LANDING.SUBTITLE' | translate }}</p>
+        <div class="hero-ctas">
+          <a routerLink="/signUp" class="btn btn-primary btn-lg">
+            {{ 'LANDING.CTA_PRIMARY' | translate }}
+            <app-icon [name]="'chevron-right'" [size]="'sm'"></app-icon>
+          </a>
+          <a routerLink="/logIn" class="btn btn-secondary btn-lg">{{ 'AUTH.LOGIN_LINK_SHORT' | translate }}</a>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        @for (img of heroImages; track img; let i = $index) {
+        <img [src]="img" alt="" class="hero-img hero-img-{{ i }}" width="300" height="400"
+          [attr.loading]="i < 2 ? 'eager' : 'lazy'" />
+        }
+        <div class="hero-chip">
+          <app-icon [name]="'stars'" [size]="'xxs'"></app-icon>
+          {{ 'LANDING.CHIP' | translate }}
+        </div>
+      </div>
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <h2 id="features-title" class="sr-only">{{ 'LANDING.FEATURES_TITLE' | translate }}</h2>
+      <ul class="feature-list" role="list">
+        <li class="feature">
+          <span class="feature-icon"><app-icon [name]="'upload'" [size]="'sm'"></app-icon></span>
+          <h3 class="feature-title">{{ 'LANDING.F1_TITLE' | translate }}</h3>
+          <p class="text-supporting">{{ 'LANDING.F1_TEXT' | translate }}</p>
+        </li>
+        <li class="feature">
+          <span class="feature-icon"><app-icon [name]="'closet'" [size]="'sm'"></app-icon></span>
+          <h3 class="feature-title">{{ 'LANDING.F2_TITLE' | translate }}</h3>
+          <p class="text-supporting">{{ 'LANDING.F2_TEXT' | translate }}</p>
+        </li>
+        <li class="feature">
+          <span class="feature-icon"><app-icon [name]="'stars'" [size]="'sm'"></app-icon></span>
+          <h3 class="feature-title">{{ 'LANDING.F3_TITLE' | translate }}</h3>
+          <p class="text-supporting">{{ 'LANDING.F3_TEXT' | translate }}</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>

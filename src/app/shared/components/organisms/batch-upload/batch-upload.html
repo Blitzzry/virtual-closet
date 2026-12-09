@@ -1,0 +1,266 @@
+@if (selected(); as e) {
+<!-- ───────────── Detail: check one photo ───────────── -->
+<div class="dialog-body rise-in">
+  <nav class="detail-nav" [attr.aria-label]="'MODAL_UPLOAD.BATCH.NAV_LABEL' | translate">
+    <button type="button" id="batch-back" class="btn btn-ghost back-btn" (click)="commitDraft(); backToSummary()">
+      <app-icon [name]="'chevron-right'" [size]="'sm'" class="flip"></app-icon>
+      {{ 'MODAL_UPLOAD.BATCH.BACK_TO_SUMMARY' | translate }}
+    </button>
+    <div class="detail-stepper">
+      <button type="button" class="btn-icon" [disabled]="position() <= 0" (click)="step(-1)"
+        [attr.aria-label]="'MODAL_UPLOAD.BATCH.PREVIOUS' | translate">
+        <app-icon [name]="'chevron-right'" [size]="'sm'" class="flip"></app-icon>
+      </button>
+      <span class="detail-count">{{ 'MODAL_UPLOAD.BATCH.POSITION' | translate: { current: position() + 1, total: openable().length } }}</span>
+      <button type="button" class="btn-icon" [disabled]="position() >= openable().length - 1" (click)="step(1)"
+        [attr.aria-label]="'MODAL_UPLOAD.BATCH.NEXT' | translate">
+        <app-icon [name]="'chevron-right'" [size]="'sm'"></app-icon>
+      </button>
+    </div>
+  </nav>
+
+  <div class="review">
+    <img [src]="e.previewUrl" [alt]="'COMMON.GARMENT_IMAGE_ALT' | translate" class="review-img" width="240" height="320">
+
+    <div class="flex min-w-0 flex-col gap-4">
+      <div class="flex flex-col gap-1">
+        <span class="status-chip self-start" [attr.data-status]="e.status">{{ statusLabels[e.status] | translate }}</span>
+        <h2 id="dialog-title" class="review-name" tabindex="-1">{{ e.item?.name || e.fileName }}</h2>
+        @if (duplicates().has(e.key)) {
+        <p class="dup-note">{{ 'MODAL_UPLOAD.BATCH.DUPLICATE_HINT' | translate }}</p>
+        }
+      </div>
+
+      @switch (e.status) {
+      @case ('ready') {
+      @if (draft) {
+      <div class="field">
+        <label class="field-label" for="bt-name">{{ 'GARMENT_FIELDS.NAME' | translate }}</label>
+        <input id="bt-name" name="name" autocomplete="off" class="input" [(ngModel)]="draft.name">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="bt-category">{{ 'GARMENT_FIELDS.CATEGORY' | translate }}</label>
+          <select id="bt-category" name="category" class="select" [(ngModel)]="draft.category">
+            @for (c of categoryTypes; track c) {
+            <option [value]="c">{{ categoryLabels[c] | translate }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="bt-brand">{{ 'GARMENT_FIELDS.BRAND' | translate }}</label>
+          <input id="bt-brand" name="brand" autocomplete="off" class="input" [(ngModel)]="draft.brand">
+        </div>
+      </div>
+      <div class="field">
+        <p class="field-label">{{ 'GARMENT_FIELDS.COLORS' | translate }}</p>
+        <app-color-dot [colors]="draft.colors" [colorSize]="'20px'" [label]="'GARMENT_FIELDS.COLORS' | translate"></app-color-dot>
+      </div>
+      <div class="field">
+        <p class="field-label">{{ 'GARMENT_FIELDS.SUGGESTED_TAGS' | translate }}</p>
+        <app-suggested-tags [tags]="draft.tags" class="flex flex-wrap gap-1.5"></app-suggested-tags>
+      </div>
+      <div class="field">
+        <label class="field-label" for="bt-material">{{ 'GARMENT_FIELDS.MATERIAL' | translate }}</label>
+        <input id="bt-material" name="material" autocomplete="off" class="input" [(ngModel)]="draft.material">
+      </div>
+      <div class="field">
+        <label class="field-label" for="bt-notes">{{ 'GARMENT_FIELDS.AI_NOTES' | translate }}</label>
+        <textarea id="bt-notes" name="notes" autocomplete="off" class="textarea" [(ngModel)]="draft.notes"></textarea>
+      </div>
+      }
+      }
+      @case ('saved') {
+      @if (e.item; as item) {
+      <app-badge [text]="item.category" class="self-start"></app-badge>
+      <div class="field">
+        <p class="field-label">{{ 'GARMENT_FIELDS.COLORS' | translate }}</p>
+        <app-color-dot [colors]="item.colors" [colorSize]="'20px'" [label]="'GARMENT_FIELDS.COLORS' | translate"></app-color-dot>
+      </div>
+      <dl class="facts">
+        <div><dt class="field-label">{{ 'GARMENT_FIELDS.BRAND' | translate }}</dt><dd translate="no">{{ item.brand || '—' }}</dd></div>
+        <div><dt class="field-label">{{ 'GARMENT_FIELDS.MATERIAL' | translate }}</dt><dd>{{ item.material || '—' }}</dd></div>
+      </dl>
+      <p class="text-supporting">{{ item.notes }}</p>
+      }
+      }
+      @case ('rejected') {
+      <div class="notice notice-danger" role="note">
+        <p class="font-semibold">{{ 'MODAL_UPLOAD.BATCH.REJECTED_TITLE' | translate }}</p>
+        <p>{{ e.reason }}</p>
+      </div>
+      }
+      @case ('error') {
+      <div class="notice notice-danger" role="note">
+        <p>{{ (e.errorKey || 'MODAL_UPLOAD.BATCH.ERROR_ANALYSIS') | translate }}</p>
+      </div>
+      }
+      }
+    </div>
+  </div>
+</div>
+<footer class="dialog-footer">
+  @switch (e.status) {
+  @case ('ready') {
+  <button type="button" class="btn btn-secondary btn-discard" (click)="discard(e)">
+    <app-icon [name]="'trash'" [size]="'sm'"></app-icon>
+    {{ 'MODAL_UPLOAD.BATCH.DISCARD' | translate }}
+  </button>
+  <button type="button" class="btn btn-primary flex-1" (click)="saveChanges()">
+    <app-icon [name]="'check'" [size]="'sm'"></app-icon>
+    {{ 'MODAL_UPLOAD.BATCH.CONFIRM' | translate }}
+  </button>
+  }
+  @case ('saved') {
+  <button type="button" class="btn btn-secondary flex-1" (click)="backToSummary()">{{ 'MODAL_UPLOAD.BATCH.BACK_TO_SUMMARY' | translate }}</button>
+  }
+  @default {
+  <button type="button" class="btn btn-secondary btn-discard" (click)="discard(e)">
+    <app-icon [name]="'trash'" [size]="'sm'"></app-icon>
+    {{ 'MODAL_UPLOAD.BATCH.DISCARD' | translate }}
+  </button>
+  <button type="button" class="btn btn-primary flex-1" (click)="retry(e)">
+    <app-icon [name]="'repeat'" [size]="'sm'"></app-icon>
+    {{ 'MODAL_UPLOAD.BATCH.RETRY' | translate }}
+  </button>
+  }
+  }
+</footer>
+
+} @else {
+<!-- ───────────── Summary of every photo ───────────── -->
+<div class="dialog-body">
+  <div class="flex flex-col gap-2">
+    <p class="eyebrow">{{ plural('MODAL_UPLOAD.BATCH.PHOTOS', total()) | translate: { count: total() } }}</p>
+    <h2 id="dialog-title" class="dialog-title" tabindex="-1">
+      @if (svc.batchPending() > 0) {
+      {{ 'MODAL_UPLOAD.BATCH.TITLE_ANALYZING' | translate }}
+      } @else if (allSaved()) {
+      {{ 'MODAL_UPLOAD.BATCH.TITLE_SAVED' | translate }}
+      } @else {
+      {{ 'MODAL_UPLOAD.BATCH.TITLE_REVIEW' | translate }}
+      }
+    </h2>
+
+    @if (svc.batchPending() > 0) {
+    <div class="progress" role="progressbar" aria-valuemin="0" [attr.aria-valuemax]="total()"
+      [attr.aria-valuenow]="analyzed()" [attr.aria-label]="'MODAL_UPLOAD.BATCH.PROGRESS' | translate: { done: analyzed(), total: total() }">
+      <span class="progress-fill" [style.transform]="'scaleX(' + analyzed() / total() + ')'"></span>
+    </div>
+    }
+
+    <p class="summary-line" aria-live="polite">
+      {{ 'MODAL_UPLOAD.BATCH.PROGRESS' | translate: { done: analyzed(), total: total() } }}
+      @if (counts().ready) { · {{ plural('MODAL_UPLOAD.BATCH.COUNT_READY', counts().ready) | translate: { count: counts().ready } }} }
+      @if (counts().saved) { · {{ plural('MODAL_UPLOAD.BATCH.COUNT_SAVED', counts().saved) | translate: { count: counts().saved } }} }
+      @if (counts().rejected + counts().error) { · {{ plural('MODAL_UPLOAD.BATCH.COUNT_ISSUES', counts().rejected + counts().error) | translate: { count: counts().rejected + counts().error } }} }
+    </p>
+  </div>
+
+  @if (svc.batchPending() > 0) {
+  <p class="notice">
+    <app-icon [name]="'stars'" [size]="'sm'"></app-icon>
+    <span>{{ 'MODAL_UPLOAD.BATCH.RATE_NOTE' | translate }}</span>
+  </p>
+  }
+  @if (svc.batchSkipped() > 0) {
+  <p class="notice" role="status">
+    {{ 'MODAL_UPLOAD.BATCH.SKIPPED' | translate: { count: svc.batchSkipped(), max: svc.BATCH_MAX } }}
+  </p>
+  }
+
+  <div role="status" aria-live="polite">
+    @if (svc.lastDiscarded(); as d) {
+    <p class="notice notice-undo">
+      <span class="min-w-0 flex-1">
+        {{ 'MODAL_UPLOAD.BATCH.DISCARDED' | translate: { name: d.entry.item?.name || d.entry.fileName } }}
+      </span>
+      <button type="button" class="undo-btn" (click)="undo()">{{ 'MODAL_UPLOAD.BATCH.UNDO' | translate }}</button>
+    </p>
+    }
+  </div>
+
+  <ul class="batch-list" role="list">
+    @for (e of entries(); track e.key) {
+    <li>
+      @if (isOpenable(e)) {
+      <button type="button" class="batch-row is-openable" [id]="'batch-row-' + e.key" (click)="open(e)">
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: e }"></ng-container>
+        <app-icon [name]="'chevron-right'" [size]="'sm'" class="row-chevron"></app-icon>
+      </button>
+      } @else {
+      <div class="batch-row" [id]="'batch-row-' + e.key">
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: e }"></ng-container>
+      </div>
+      }
+    </li>
+    }
+  </ul>
+</div>
+
+<footer class="dialog-footer">
+  @if (allSaved()) {
+  @if (canAddMore()) {
+  <label class="btn btn-secondary flex-1 file-btn">
+    <app-icon [name]="'plus'" [size]="'sm'"></app-icon>
+    {{ 'MODAL_UPLOAD.BATCH.ADD_MORE' | translate }}
+    <input type="file" accept="image/*" multiple class="sr-only" (change)="addMore($event)">
+  </label>
+  }
+  <button type="button" class="btn btn-primary flex-1" (click)="finish()">{{ 'MODAL_UPLOAD.VIEW_CLOSET' | translate }}</button>
+  } @else {
+  @if (canAddMore()) {
+  <label class="btn btn-secondary file-btn">
+    <app-icon [name]="'plus'" [size]="'sm'"></app-icon>
+    {{ 'MODAL_UPLOAD.BATCH.ADD_MORE' | translate }}
+    <input type="file" accept="image/*" multiple class="sr-only" (change)="addMore($event)">
+  </label>
+  }
+  <button type="button" class="btn btn-primary flex-1" [disabled]="counts().ready === 0 || saving()" (click)="saveAll()">
+    <app-icon [name]="'save'" [size]="'sm'"></app-icon>
+    @if (saving()) {
+    {{ 'MODAL_UPLOAD.BATCH.SAVING' | translate }}
+    } @else {
+    {{ 'MODAL_UPLOAD.BATCH.SAVE_ALL' | translate: { count: counts().ready } }}
+    }
+  </button>
+  }
+</footer>
+}
+
+<ng-template #row let-e>
+  <span class="thumb">
+    <img [src]="e.previewUrl" alt="" loading="lazy" width="56" height="72">
+    @if (e.status === 'analyzing' || e.status === 'saving') {
+    <span class="thumb-spinner" aria-hidden="true"></span>
+    }
+  </span>
+  <span class="row-info">
+    <span class="row-head">
+      <span class="row-name">{{ e.item?.name || e.fileName }}</span>
+      <span class="status-chip" [attr.data-status]="e.status">
+        @if (e.status === 'waiting') {
+        {{ 'MODAL_UPLOAD.BATCH.STATUS.WAITING' | translate: { seconds: secondsLeft(e) } }}
+        } @else {
+        {{ statusLabel(e) | translate }}
+        }
+      </span>
+    </span>
+    @if (e.item) {
+    <span class="row-meta">
+      <app-badge [text]="e.item.category"></app-badge>
+      <!-- Roles inside a <button> are flattened; the dots are a visual summary
+           (colors are listed in the detail view). -->
+      <app-color-dot [colors]="e.item.colors" [colorSize]="'14px'" aria-hidden="true"></app-color-dot>
+      @if (e.item.brand) { <span class="row-brand" translate="no">{{ e.item.brand }}</span> }
+    </span>
+    } @else if (e.status === 'rejected') {
+    <span class="row-reason">{{ e.reason }}</span>
+    } @else if (e.status === 'error') {
+    <span class="row-reason">{{ (e.errorKey || 'MODAL_UPLOAD.BATCH.ERROR_ANALYSIS') | translate }}</span>
+    }
+    @if (duplicates().has(e.key)) {
+    <span class="row-dup">{{ 'MODAL_UPLOAD.BATCH.DUPLICATE' | translate }}</span>
+    }
+  </span>
+</ng-template>

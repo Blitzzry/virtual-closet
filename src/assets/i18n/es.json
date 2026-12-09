@@ -9,18 +9,40 @@
     "FINISH": "Finalizar",
     "ERROR_TITLE": "¡Ups! Algo salió mal",
     "PROCESSING_HINT": "Esto puede tardar unos segundos.",
-    "GARMENT_IMAGE_ALT": "Imagen de la prenda"
+    "GARMENT_IMAGE_ALT": "Imagen de la prenda",
+    "PROGRESS": "Progreso",
+    "STEP_OF": "Paso {{current}} de {{total}}",
+    "STEP_DONE": "completado",
+    "SAVE_CHANGES": "Guardar cambios",
+    "DONE": "Listo",
+    "BACK": "Volver",
+    "BACK_TO_TOP": "Volver arriba"
   },
   "META": {
-    "PAGE_TITLE": "VirtualClosetApp"
+    "PAGE_TITLE": "Gira · Tu clóset inteligente"
   },
   "NAV": {
-    "MAKE_OUTFIT": "Crear un outfit",
-    "SIGN_OUT": "Cerrar sesión"
+    "MAKE_OUTFIT": "Crear outfit",
+    "SIGN_OUT": "Cerrar sesión",
+    "MAIN": "Navegación principal",
+    "HOME": "Inicio",
+    "CLOSET": "Clóset",
+    "OUTFIT_SHORT": "Outfit IA",
+    "PROFILE": "Perfil",
+    "LANGUAGE": "Idioma",
+    "THEME": "Apariencia",
+    "SKIP": "Saltar al contenido"
+  },
+  "THEME": {
+    "SYSTEM": "Automático (sistema)",
+    "LIGHT": "Claro",
+    "DARK": "Oscuro",
+    "TO_DARK": "Activar modo oscuro",
+    "TO_LIGHT": "Activar modo claro"
   },
   "AUTH": {
     "BRAND_TITLE": "Gira",
-    "CREATE_ACCOUNT": "¡Crea una cuenta!",
+    "CREATE_ACCOUNT": "Crea tu cuenta",
     "FULL_NAME": "Nombre completo",
     "FULL_NAME_PLACEHOLDER": "Nombre completo",
     "EMAIL": "Correo electrónico",
@@ -30,34 +52,59 @@
     "CONFIRM_PASSWORD": "Confirmar contraseña",
     "REMEMBER_ME": "Recuérdame",
     "FORGOT_PASSWORD": "¿Olvidaste tu contraseña?",
-    "LOGIN_BUTTON": "¡Iniciar sesión!",
-    "SIGN_UP_BUTTON": "¡Registrarse!",
+    "LOGIN_BUTTON": "Iniciar sesión",
+    "SIGN_UP_BUTTON": "Crear cuenta",
     "NO_ACCOUNT": "¿No tienes una cuenta?",
     "SIGN_UP_LINK": "Regístrate",
     "ALREADY_HAVE_ACCOUNT": "¿Ya tienes una cuenta?",
     "LOGIN_LINK": "Inicia sesión",
-    "REGISTER_SUCCESS": "¡Te registraste correctamente!",
+    "REGISTER_SUCCESS": "¡Cuenta creada!",
     "REGISTER_SUCCESS_PREFIX": "Ahora puedes explorar y",
-    "REGISTER_SUCCESS_LINK": "organizar tu clóset virtual."
+    "REGISTER_SUCCESS_LINK": "organizar tu clóset virtual.",
+    "LOGIN_LINK_SHORT": "Iniciar sesión",
+    "WELCOME_BACK": "Hola de nuevo",
+    "LOGIN_SUBTITLE": "Entra para ver tu clóset y tus outfits.",
+    "SIGNUP_SUBTITLE": "Tu clóset digital, organizado por IA.",
+    "LOADING": "Un momento…",
+    "REQUIRED_FIELDS": "Completa todos los campos.",
+    "LOGIN_ERROR": "Correo o contraseña incorrectos.",
+    "SIGNUP_ERROR": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
+    "PASSWORD_HINT": "Mínimo 6 caracteres.",
+    "PASSWORD_MISMATCH": "Las contraseñas no coinciden.",
+    "REGISTER_SUCCESS_TEXT": "Ya puedes empezar a organizar tu clóset virtual.",
+    "GO_TO_CLOSET": "Ir a mi clóset"
   },
   "CLOSET": {
     "TITLE": "Mi clóset",
     "UPLOAD_GARMENT": "Subir prenda",
-    "EMPTY_STATE": "Aún no tienes prendas. ¡Agrega una ahora con el botón de abajo!"
+    "EMPTY_STATE": "Sube la foto de una prenda y la IA la catalogará por ti.",
+    "EYEBROW": "Tu colección",
+    "UPLOAD_FIRST": "Subir mi primera prenda",
+    "EMPTY_TITLE": "Tu clóset está vacío",
+    "RESULTS": "Prendas",
+    "SHOWING": "Mostrando {{count}} de {{total}}",
+    "NO_RESULTS": "Ninguna prenda coincide con estos filtros"
   },
   "FILTERS": {
     "FAVORITES": "Favoritos",
-    "LAUNDRY": "Ropa sucia"
+    "LAUNDRY": "Lavandería",
+    "LABEL": "Categorías",
+    "STATUS": "Estado",
+    "CLEAR": "Quitar filtros"
   },
   "GARMENT_FIELDS": {
     "COLORS": "Colores",
     "SUGGESTED_TAGS": "Etiquetas sugeridas",
     "MATERIAL": "Material",
-    "AI_NOTES": "Notas (IA)"
+    "AI_NOTES": "Notas (IA)",
+    "NAME": "Nombre",
+    "BRAND": "Marca",
+    "CATEGORY": "Categoría"
   },
   "UPLOAD_ZONE": {
-    "DROP_HINT_BEFORE": "Arrastra tu foto aquí o haz clic para",
-    "DROP_HINT_BROWSE": "buscar"
+    "DROP_HINT_BEFORE": "Arrastra tus fotos aquí o haz clic para",
+    "DROP_HINT_BROWSE": "buscar",
+    "FORMATS": "JPG, PNG o HEIC · una prenda por foto · hasta 6 a la vez"
   },
   "MODAL_UPLOAD": {
     "UPLOAD_BUTTON": "Subir",
@@ -65,7 +112,57 @@
     "ITEM_SAVED": "¡Prenda guardada en tu clóset!",
     "ITEM_SAVED_DESCRIPTION": "Puedes verla y organizarla cuando quieras desde tu clóset.",
     "VIEW_CLOSET": "Ver mi clóset",
-    "ADD_ANOTHER": "Agregar otra"
+    "ADD_ANOTHER": "Agregar otra",
+    "TITLE": "Agrega una prenda",
+    "DESCRIPTION": "Sube una o varias fotos (hasta 6) y la IA completará los detalles por ti.",
+    "REVIEW": "Revisa la prenda detectada",
+    "AI_DETECTED": "Detectado por IA",
+    "BATCH": {
+      "PHOTOS": "{{count}} fotos",
+      "TITLE_ANALYZING": "Analizando tus prendas",
+      "TITLE_REVIEW": "Revisa tus prendas",
+      "TITLE_SAVED": "¡Prendas guardadas!",
+      "PROGRESS": "{{done}} de {{total}} analizadas",
+      "COUNT_READY": "{{count}} listas",
+      "COUNT_SAVED": "{{count}} guardadas",
+      "COUNT_ISSUES": "{{count}} con problemas",
+      "RATE_NOTE": "Para mantenernos en el plan gratuito de la IA analizamos unas 2 fotos por minuto. Puedes cerrar esta ventana: seguiremos en segundo plano.",
+      "SKIPPED": "Puedes subir hasta {{max}} fotos a la vez: {{count}} no se agregaron.",
+      "ADD_MORE": "Agregar fotos",
+      "SAVE_ALL": "Guardar {{count}} en el clóset",
+      "SAVING": "Guardando…",
+      "BACK_TO_SUMMARY": "Resumen",
+      "NAV_LABEL": "Navegación entre fotos",
+      "PREVIOUS": "Foto anterior",
+      "NEXT": "Foto siguiente",
+      "POSITION": "{{current}} de {{total}}",
+      "DISCARD": "Descartar",
+      "CONFIRM": "Confirmar datos",
+      "RETRY": "Analizar de nuevo",
+      "REJECTED_TITLE": "La IA no detectó una prenda",
+      "DUPLICATE": "Posible duplicado",
+      "DUPLICATE_HINT": "Ya tienes una prenda con este nombre y categoría en tu clóset.",
+      "ERROR_ANALYSIS": "No pudimos analizar esta foto. Toca «Analizar de nuevo» o prueba con otra foto con buena luz.",
+      "ERROR_RATE_LIMIT": "La IA está saturada en este momento. Intenta de nuevo en un minuto.",
+      "ERROR_DAILY_LIMIT": "Se alcanzó el límite diario gratuito de la IA. Intenta de nuevo más tarde.",
+      "ERROR_SAVE": "No pudimos guardar esta prenda. Revisa tu conexión y vuelve a tocar «Guardar».",
+      "STATUS": {
+        "QUEUED": "En cola",
+        "WAITING": "En espera · {{seconds}} s",
+        "ANALYZING": "Analizando…",
+        "READY": "Lista",
+        "REJECTED": "No es prenda",
+        "ERROR": "Error",
+        "SAVING": "Guardando…",
+        "SAVED": "Guardada"
+      },
+      "DISCARDED": "Descartaste «{{name}}»",
+      "UNDO": "Deshacer",
+      "PHOTOS_ONE": "1 foto",
+      "COUNT_READY_ONE": "1 lista",
+      "COUNT_SAVED_ONE": "1 guardada",
+      "COUNT_ISSUES_ONE": "1 con problemas"
+    }
   },
   "OUTFIT": {
     "TITLE": "Crea un nuevo outfit",
@@ -79,7 +176,9 @@
     "NOTES": "Notas",
     "GENERATE_BUTTON": "Generar outfit",
     "CREATING": "Creando tu outfit",
-    "READY": "Tu outfit está listo"
+    "READY": "Tu outfit está listo",
+    "TAGS_HINT": "hasta 3 · {{count}}/3",
+    "NOTES_PLACEHOLDER": "Ej.: cena casual, quiero algo cómodo"
   },
   "CATEGORIES": {
     "TOPS": "Superiores",
@@ -88,5 +187,78 @@
     "OUTERWEAR": "Chaquetas",
     "SHOES": "Zapatos",
     "ACCESSORIES": "Accesorios"
+  },
+  "CARD": {
+    "VIEW_DETAILS": "Ver detalles de {{name}}",
+    "MARK_LAUNDRY": "Marcar como ropa sucia",
+    "FAVORITE": "Marcar como favorita",
+    "SELECT": "Seleccionar {{name}}"
+  },
+  "DETAIL": {
+    "TITLE": "Detalle de la prenda",
+    "DELETE": "Eliminar",
+    "DELETE_CONFIRM": "¿Eliminar esta prenda de tu clóset? No se puede deshacer."
+  },
+  "HOME": {
+    "GREETING": "Hola, {{name}}",
+    "WELCOME_EYEBROW": "Te damos la bienvenida a Gira",
+    "WELCOME_TITLE": "Empecemos tu clóset",
+    "STEP_1": "Toma una foto de una prenda",
+    "STEP_2": "La IA detecta categoría, colores y material",
+    "STEP_3": "Pide outfits según tu estilo y el clima",
+    "AI_EYEBROW": "Asistente de estilo",
+    "AI_TITLE": "¿Qué me pongo hoy?",
+    "AI_TEXT": "Elige estilo y clima, y Gira arma un look con la ropa limpia de tu clóset.",
+    "STAT_TOTAL": "Prendas",
+    "STAT_LAUNDRY": "En lavandería",
+    "ADD_HINT": "Foto y listo: la IA hace el resto",
+    "RECENT": "Agregadas recientemente",
+    "SEE_ALL": "Ver todo",
+    "BY_CATEGORY": "Por categoría"
+  },
+  "LANDING": {
+    "EYEBROW": "Clóset inteligente",
+    "TITLE": "Tu clóset, organizado. Tus outfits, resueltos.",
+    "SUBTITLE": "Fotografía tu ropa, deja que la IA la catalogue y recibe combinaciones según tu estilo y el clima.",
+    "CTA_PRIMARY": "Crear cuenta gratis",
+    "CHIP": "Outfit listo en segundos",
+    "FEATURES_TITLE": "Cómo funciona",
+    "F1_TITLE": "Escanea con IA",
+    "F1_TEXT": "Sube una foto y obtén categoría, colores, material y etiquetas al instante.",
+    "F2_TITLE": "Organiza sin esfuerzo",
+    "F2_TEXT": "Filtra por categoría, favoritas o lo que está en la lavandería.",
+    "F3_TITLE": "Outfits a tu medida",
+    "F3_TEXT": "Elige estilo y clima; Gira combina solo prendas limpias."
+  },
+  "BULK": {
+    "SELECT": "Seleccionar",
+    "SELECT_ALL": "Seleccionar todo",
+    "SELECT_NONE": "Quitar selección",
+    "SELECTED": "{{count}} seleccionadas",
+    "SELECTED_SHORT": "seleccionadas",
+    "TOOLBAR": "Acciones para las prendas seleccionadas",
+    "FAVORITE": "Favoritas",
+    "UNFAVORITE": "Quitar favoritas",
+    "LAUNDRY": "Lavandería",
+    "CLEAN": "Marcar limpias",
+    "DELETE": "Eliminar",
+    "CONFIRM_TITLE": "¿Eliminar {{count}} prendas?",
+    "CONFIRM_TEXT": "Se borrarán de tu clóset junto con sus fotos. Esta acción no se puede deshacer.",
+    "CONFIRM_DELETE": "Eliminar {{count}}",
+    "DONE_FAVORITE": "{{count}} prendas añadidas a favoritas",
+    "DONE_UNFAVORITE": "{{count}} prendas quitadas de favoritas",
+    "DONE_LAUNDRY": "{{count}} prendas enviadas a la lavandería",
+    "DONE_CLEAN": "{{count}} prendas marcadas como limpias",
+    "DONE_DELETE": "{{count}} prendas eliminadas",
+    "ERROR": "No se pudo completar la acción. Intenta de nuevo.",
+    "SELECTED_ONE": "1 seleccionada",
+    "SELECTED_SHORT_ONE": "seleccionada",
+    "CONFIRM_TITLE_ONE": "¿Eliminar 1 prenda?",
+    "DONE_FAVORITE_ONE": "1 prenda añadida a favoritas",
+    "DONE_UNFAVORITE_ONE": "1 prenda quitada de favoritas",
+    "DONE_LAUNDRY_ONE": "1 prenda enviada a la lavandería",
+    "DONE_CLEAN_ONE": "1 prenda marcada como limpia",
+    "DONE_DELETE_ONE": "1 prenda eliminada",
+    "DELETING": "Eliminando…"
   }
 }

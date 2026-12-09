@@ -9,18 +9,40 @@
     "FINISH": "Finish",
     "ERROR_TITLE": "Oops! Something went wrong",
     "PROCESSING_HINT": "This may take a few seconds.",
-    "GARMENT_IMAGE_ALT": "Garment image"
+    "GARMENT_IMAGE_ALT": "Garment image",
+    "PROGRESS": "Progress",
+    "STEP_OF": "Step {{current}} of {{total}}",
+    "STEP_DONE": "completed",
+    "SAVE_CHANGES": "Save changes",
+    "DONE": "Done",
+    "BACK": "Back",
+    "BACK_TO_TOP": "Back to top"
   },
   "META": {
-    "PAGE_TITLE": "VirtualClosetApp"
+    "PAGE_TITLE": "Gira · Your smart closet"
   },
   "NAV": {
-    "MAKE_OUTFIT": "Make an outfit",
-    "SIGN_OUT": "Sign out"
+    "MAKE_OUTFIT": "Create outfit",
+    "SIGN_OUT": "Sign out",
+    "MAIN": "Main navigation",
+    "HOME": "Home",
+    "CLOSET": "Closet",
+    "OUTFIT_SHORT": "AI outfit",
+    "PROFILE": "Profile",
+    "LANGUAGE": "Language",
+    "THEME": "Appearance",
+    "SKIP": "Skip to content"
+  },
+  "THEME": {
+    "SYSTEM": "Automatic (system)",
+    "LIGHT": "Light",
+    "DARK": "Dark",
+    "TO_DARK": "Switch to dark mode",
+    "TO_LIGHT": "Switch to light mode"
   },
   "AUTH": {
     "BRAND_TITLE": "Gira",
-    "CREATE_ACCOUNT": "Create an account!",
+    "CREATE_ACCOUNT": "Create your account",
     "FULL_NAME": "Full name",
     "FULL_NAME_PLACEHOLDER": "Full name",
     "EMAIL": "Email",
@@ -30,34 +52,59 @@
     "CONFIRM_PASSWORD": "Confirm password",
     "REMEMBER_ME": "Remember me",
     "FORGOT_PASSWORD": "Forgot password?",
-    "LOGIN_BUTTON": "Log in!",
-    "SIGN_UP_BUTTON": "Sign up!",
+    "LOGIN_BUTTON": "Log in",
+    "SIGN_UP_BUTTON": "Create account",
     "NO_ACCOUNT": "Don't have an account?",
     "SIGN_UP_LINK": "Sign up",
     "ALREADY_HAVE_ACCOUNT": "Already have an account?",
     "LOGIN_LINK": "Log in",
-    "REGISTER_SUCCESS": "You have successfully registered!",
+    "REGISTER_SUCCESS": "Account created!",
     "REGISTER_SUCCESS_PREFIX": "Now you can browse and",
-    "REGISTER_SUCCESS_LINK": "manage your virtual closet."
+    "REGISTER_SUCCESS_LINK": "manage your virtual closet.",
+    "LOGIN_LINK_SHORT": "Log in",
+    "WELCOME_BACK": "Welcome back",
+    "LOGIN_SUBTITLE": "Log in to see your closet and outfits.",
+    "SIGNUP_SUBTITLE": "Your digital closet, organized by AI.",
+    "LOADING": "One moment…",
+    "REQUIRED_FIELDS": "Please fill in all fields.",
+    "LOGIN_ERROR": "Incorrect email or password.",
+    "SIGNUP_ERROR": "We couldn't create your account. Please try again.",
+    "PASSWORD_HINT": "At least 6 characters.",
+    "PASSWORD_MISMATCH": "Passwords don't match.",
+    "REGISTER_SUCCESS_TEXT": "You can start organizing your virtual closet now.",
+    "GO_TO_CLOSET": "Go to my closet"
   },
   "CLOSET": {
     "TITLE": "My Closet",
     "UPLOAD_GARMENT": "Upload garment",
-    "EMPTY_STATE": "You don't have any garments yet. Add one now with the button below!"
+    "EMPTY_STATE": "Upload a photo of a garment and AI will catalog it for you.",
+    "EYEBROW": "Your collection",
+    "UPLOAD_FIRST": "Upload my first garment",
+    "EMPTY_TITLE": "Your closet is empty",
+    "RESULTS": "Garments",
+    "SHOWING": "Showing {{count}} of {{total}}",
+    "NO_RESULTS": "No garments match these filters"
   },
   "FILTERS": {
     "FAVORITES": "Favorites",
-    "LAUNDRY": "Laundry"
+    "LAUNDRY": "Laundry",
+    "LABEL": "Categories",
+    "STATUS": "Status",
+    "CLEAR": "Clear filters"
   },
   "GARMENT_FIELDS": {
     "COLORS": "Colors",
     "SUGGESTED_TAGS": "Suggested Tags",
     "MATERIAL": "Material",
-    "AI_NOTES": "Notes (AI)"
+    "AI_NOTES": "Notes (AI)",
+    "NAME": "Name",
+    "BRAND": "Brand",
+    "CATEGORY": "Category"
   },
   "UPLOAD_ZONE": {
-    "DROP_HINT_BEFORE": "Drag your photo here or click to",
-    "DROP_HINT_BROWSE": "browse"
+    "DROP_HINT_BEFORE": "Drag your photos here or click to",
+    "DROP_HINT_BROWSE": "browse",
+    "FORMATS": "JPG, PNG or HEIC · one garment per photo · up to 6 at once"
   },
   "MODAL_UPLOAD": {
     "UPLOAD_BUTTON": "Upload",
@@ -65,7 +112,57 @@
     "ITEM_SAVED": "Item saved to your closet!",
     "ITEM_SAVED_DESCRIPTION": "You can view and organize it anytime in your closet.",
     "VIEW_CLOSET": "View my closet",
-    "ADD_ANOTHER": "Add a new one"
+    "ADD_ANOTHER": "Add a new one",
+    "TITLE": "Add a garment",
+    "DESCRIPTION": "Upload one or more photos (up to 6) and AI will fill in the details for you.",
+    "REVIEW": "Review the detected garment",
+    "AI_DETECTED": "Detected by AI",
+    "BATCH": {
+      "PHOTOS": "{{count}} photos",
+      "TITLE_ANALYZING": "Analyzing your garments",
+      "TITLE_REVIEW": "Review your garments",
+      "TITLE_SAVED": "Garments saved!",
+      "PROGRESS": "{{done}} of {{total}} analyzed",
+      "COUNT_READY": "{{count}} ready",
+      "COUNT_SAVED": "{{count}} saved",
+      "COUNT_ISSUES": "{{count}} with issues",
+      "RATE_NOTE": "To stay within the AI's free plan we analyze about 2 photos per minute. You can close this window: we'll keep going in the background.",
+      "SKIPPED": "You can upload up to {{max}} photos at once: {{count}} were not added.",
+      "ADD_MORE": "Add photos",
+      "SAVE_ALL": "Save {{count}} to closet",
+      "SAVING": "Saving…",
+      "BACK_TO_SUMMARY": "Summary",
+      "NAV_LABEL": "Photo navigation",
+      "PREVIOUS": "Previous photo",
+      "NEXT": "Next photo",
+      "POSITION": "{{current}} of {{total}}",
+      "DISCARD": "Discard",
+      "CONFIRM": "Confirm details",
+      "RETRY": "Analyze again",
+      "REJECTED_TITLE": "The AI didn't detect a garment",
+      "DUPLICATE": "Possible duplicate",
+      "DUPLICATE_HINT": "You already have a garment with this name and category in your closet.",
+      "ERROR_ANALYSIS": "We couldn’t analyze this photo. Tap “Analyze again” or try another well-lit photo.",
+      "ERROR_RATE_LIMIT": "The AI is busy right now. Try again in a minute.",
+      "ERROR_DAILY_LIMIT": "The AI's free daily limit was reached. Try again later.",
+      "ERROR_SAVE": "We couldn’t save this garment. Check your connection and tap “Save” again.",
+      "STATUS": {
+        "QUEUED": "Queued",
+        "WAITING": "Waiting · {{seconds}}s",
+        "ANALYZING": "Analyzing…",
+        "READY": "Ready",
+        "REJECTED": "Not a garment",
+        "ERROR": "Error",
+        "SAVING": "Saving…",
+        "SAVED": "Saved"
+      },
+      "DISCARDED": "You discarded “{{name}}”",
+      "UNDO": "Undo",
+      "PHOTOS_ONE": "1 photo",
+      "COUNT_READY_ONE": "1 ready",
+      "COUNT_SAVED_ONE": "1 saved",
+      "COUNT_ISSUES_ONE": "1 with issues"
+    }
   },
   "OUTFIT": {
     "TITLE": "Create a new outfit",
@@ -79,7 +176,9 @@
     "NOTES": "Notes",
     "GENERATE_BUTTON": "Generate outfit",
     "CREATING": "Creating your outfit",
-    "READY": "Your outfit is ready"
+    "READY": "Your outfit is ready",
+    "TAGS_HINT": "up to 3 · {{count}}/3",
+    "NOTES_PLACEHOLDER": "E.g. casual dinner, something comfy"
   },
   "CATEGORIES": {
     "TOPS": "Tops",
@@ -88,5 +187,78 @@
     "OUTERWEAR": "Outerwear",
     "SHOES": "Shoes",
     "ACCESSORIES": "Accessories"
+  },
+  "CARD": {
+    "VIEW_DETAILS": "View details for {{name}}",
+    "MARK_LAUNDRY": "Mark as in the laundry",
+    "FAVORITE": "Mark as favorite",
+    "SELECT": "Select {{name}}"
+  },
+  "DETAIL": {
+    "TITLE": "Garment details",
+    "DELETE": "Delete",
+    "DELETE_CONFIRM": "Delete this garment from your closet? This can't be undone."
+  },
+  "HOME": {
+    "GREETING": "Hi, {{name}}",
+    "WELCOME_EYEBROW": "Welcome to Gira",
+    "WELCOME_TITLE": "Let's build your closet",
+    "STEP_1": "Snap a photo of a garment",
+    "STEP_2": "AI detects category, colors and material",
+    "STEP_3": "Ask for outfits by style and weather",
+    "AI_EYEBROW": "Style assistant",
+    "AI_TITLE": "What should I wear today?",
+    "AI_TEXT": "Pick a style and the weather, and Gira builds a look from the clean clothes in your closet.",
+    "STAT_TOTAL": "Garments",
+    "STAT_LAUNDRY": "In the laundry",
+    "ADD_HINT": "Snap a photo — AI does the rest",
+    "RECENT": "Recently added",
+    "SEE_ALL": "See all",
+    "BY_CATEGORY": "By category"
+  },
+  "LANDING": {
+    "EYEBROW": "Smart closet",
+    "TITLE": "Your closet, organized. Your outfits, sorted.",
+    "SUBTITLE": "Photograph your clothes, let AI catalog them, and get combinations for your style and the weather.",
+    "CTA_PRIMARY": "Create free account",
+    "CHIP": "Outfit ready in seconds",
+    "FEATURES_TITLE": "How it works",
+    "F1_TITLE": "Scan with AI",
+    "F1_TEXT": "Upload a photo and get category, colors, material and tags instantly.",
+    "F2_TITLE": "Effortless organizing",
+    "F2_TEXT": "Filter by category, favorites or what's in the laundry.",
+    "F3_TITLE": "Outfits made for you",
+    "F3_TEXT": "Pick style and weather; Gira only combines clean garments."
+  },
+  "BULK": {
+    "SELECT": "Select",
+    "SELECT_ALL": "Select all",
+    "SELECT_NONE": "Clear selection",
+    "SELECTED": "{{count}} selected",
+    "SELECTED_SHORT": "selected",
+    "TOOLBAR": "Actions for selected garments",
+    "FAVORITE": "Favorite",
+    "UNFAVORITE": "Unfavorite",
+    "LAUNDRY": "Laundry",
+    "CLEAN": "Mark clean",
+    "DELETE": "Delete",
+    "CONFIRM_TITLE": "Delete {{count}} garments?",
+    "CONFIRM_TEXT": "They'll be removed from your closet along with their photos. This can't be undone.",
+    "CONFIRM_DELETE": "Delete {{count}}",
+    "DONE_FAVORITE": "{{count}} garments added to favorites",
+    "DONE_UNFAVORITE": "{{count}} garments removed from favorites",
+    "DONE_LAUNDRY": "{{count}} garments sent to the laundry",
+    "DONE_CLEAN": "{{count}} garments marked clean",
+    "DONE_DELETE": "{{count}} garments deleted",
+    "ERROR": "That didn't work. Please try again.",
+    "SELECTED_ONE": "1 selected",
+    "SELECTED_SHORT_ONE": "selected",
+    "CONFIRM_TITLE_ONE": "Delete 1 garment?",
+    "DONE_FAVORITE_ONE": "1 garment added to favorites",
+    "DONE_UNFAVORITE_ONE": "1 garment removed from favorites",
+    "DONE_LAUNDRY_ONE": "1 garment sent to the laundry",
+    "DONE_CLEAN_ONE": "1 garment marked clean",
+    "DONE_DELETE_ONE": "1 garment deleted",
+    "DELETING": "Deleting…"
   }
 }

@@ -9,10 +9,11 @@ import { FormsModule } from '@angular/forms';
 import { Icon } from '../../atoms/icon/icons';
 import { ClothingService } from '../../../../core/services/clothing-service';
 import { TranslatePipe } from '@ngx-translate/core';
+import { BatchUpload } from '../batch-upload/batch-upload';
 
 @Component({
   selector: 'app-upload-garment',
-  imports: [UploadZone, StepperIndicator, Badge, ColorDot, SuggestedTags, Icon, FormsModule, TranslatePipe],
+  imports: [BatchUpload, UploadZone, StepperIndicator, Badge, ColorDot, SuggestedTags, Icon, FormsModule, TranslatePipe],
   templateUrl: './upload-garment.html',
   styleUrl: './upload-garment.css',
 })
@@ -26,6 +27,32 @@ export class UploadGarment {
   closeModal() {
     this.close.emit();
   }
+
+  categoryLabels: Record<ClothingCategory, string> = {
+    tops: 'CATEGORIES.TOPS',
+    bottoms: 'CATEGORIES.BOTTOMS',
+    dresses: 'CATEGORIES.DRESSES',
+    outerwear: 'CATEGORIES.OUTERWEAR',
+    shoes: 'CATEGORIES.SHOES',
+    accessories: 'CATEGORIES.ACCESSORIES',
+  };
+
+  /** Stepper: 1 pick photo · 2 AI scan · 3 review · 4 saved */
+  phase = computed(() => {
+    const svc = this.clothingService;
+    if (svc.upldGarmentStep() === 'batch') {
+      const c = svc.batchCounts();
+      if (svc.batchPending() > 0) return 'first';
+      if (c.saved > 0 && c.ready === 0 && c.saving === 0) return 'completed';
+      return 'second';
+    }
+    switch (svc.upldGarmentStep()) {
+      case 'loading': return 'first';
+      case 'result': return 'second';
+      case 'added': return 'completed';
+      default: return 'zero';
+    }
+  });
 
   aiAnswerInfo = computed(() => {
     return this.clothingService.aiAnswer()
@@ -53,6 +80,7 @@ export class UploadGarment {
   }
   
   anotherOne() {
+    this.editing = false
     this.clothingService.resetUploader()
   }
 }

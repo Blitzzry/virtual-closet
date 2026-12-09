@@ -1,109 +1,835 @@
-/* You can add global styles to this file, and also import other style files */
+/* ==========================================================================
+   Gira — design system "Atelier cálido"
+   Tokens live in @theme so they are available both as Tailwind utilities
+   (bg-cream, text-muted, font-display…) and as CSS variables in component CSS.
+   Contrast ratios noted are against white (#FFF) unless stated.
+
+   Theming: @theme holds the light values. The dark theme overrides the same
+   tokens under :root[data-theme="dark"] (set before first paint by the
+   inline script in index.html), so components only ever read tokens.
+   ========================================================================== */
 
 @import 'tailwindcss';
 
-body {
-  font-family: "Manrope", sans-serif;
-  color: #292824;
+@theme static {
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+
+  /* Text */
+  --color-ink: #1F1B14;          /* 16.9:1 — primary text */
+  --color-ink-soft: #3A352D;     /* secondary headings */
+  --color-muted: #6B6358;        /* 5.9:1 — supporting text, labels */
+  --color-subtle: #716A5F;       /* 5.3:1, 4.6:1 on sunken — placeholders, meta */
+
+  /* Brand gold: two roles */
+  --color-gold: #C4A86A;         /* decorative fill only — pair with ink text (7.5:1) */
+  --color-gold-strong: #8A6A2B;  /* text, links, buttons with white text (5.0:1) */
+  --color-gold-hover: #73581F;   /* hover for gold-strong (white 6.7:1) */
+  --color-gold-soft: #F4EDDC;    /* selected backgrounds — pair with ink text */
+  --color-on-gold: #1F1B14;      /* text on gold fills, same in both themes (7.5:1) */
+
+  /* Surfaces & lines */
+  --color-cream: #FAF8F5;        /* page background */
+  --color-surface: #FFFFFF;      /* cards */
+  --color-sunken: #F3EFE9;       /* inset areas, chips */
+  --color-line: #E7E1D9;         /* decorative borders */
+  --color-line-strong: #8C8173;  /* form control borders (3.8:1, WCAG 1.4.11) */
+
+  /* Status */
+  --color-sage: #4F6B32;         /* laundry state (6.0:1) */
+  --color-sage-soft: #EEF3E6;
+  --color-rose: #D14343;         /* favorite heart (4.6:1) */
+  --color-danger: #B42318;       /* destructive (6.6:1) */
+  --color-danger-soft: #FDECEA;
+  --color-danger-hover: #911B12;
+  --color-rose-soft: #FBEAEA;
+
+  /* Roles that flip between themes */
+  --color-on-accent: #FFFFFF;          /* text on gold-strong / danger fills */
+  --color-inverse: #1F1B14;            /* snackbars, floating bars, skip link */
+  --color-on-inverse: #FAF8F5;
+  --color-danger-on-inverse: #FFB4AB;  /* 9.6:1 on inverse */
+  --color-feature: #1F1B14;            /* always-dark hero tile (white text) */
+  --color-scrim: rgb(31 27 20 / 0.48);
+  --color-scrim-clear: rgb(31 27 20 / 0);
+  --color-focus-halo: rgb(138 106 43 / 0.28);
+  --color-warning: #8A5A00;            /* duplicate hints (5.9:1) */
+
+  /* Shape & depth */
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --shadow-card: 0 1px 2px rgb(31 27 20 / 0.04), 0 4px 16px rgb(31 27 20 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(31 27 20 / 0.06), 0 12px 28px rgb(31 27 20 / 0.10);
+  --shadow-overlay: 0 24px 64px rgb(31 27 20 / 0.24);
+
+  /* Motion — curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);      /* enter/exit, press release */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);  /* on-screen movement */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* iOS-like sheets */
+  --ease-out-soft: var(--ease-out);                /* legacy alias */
+}
+
+/* ---------- Dark theme ----------
+   Warm, desaturated tonal variants of the light palette (not an inversion).
+   Ratios are against --color-surface #1D1914. Surfaces sit close together,
+   so cards rely on their --color-line border for separation, not shadow. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-ink: #F2ECE2;          /* 14.9:1 */
+  --color-ink-soft: #DCD3C5;     /* 11.8:1 */
+  --color-muted: #B0A595;        /* 7.2:1 */
+  --color-subtle: #9A8F80;       /* 5.5:1, 5.0:1 on sunken */
+
+  --color-gold: #C4A86A;
+  --color-gold-strong: #D2B577;  /* text 8.8:1; fill with on-accent 9.2:1 */
+  --color-gold-hover: #E0C68C;
+  --color-gold-soft: #2E2718;    /* gold-strong text on it 7.5:1 */
+
+  --color-cream: #14110D;
+  --color-surface: #1D1914;
+  --color-sunken: #26211A;
+  --color-line: #3A3228;
+  --color-line-strong: #7A6F61;  /* 3.6:1 */
+
+  --color-sage: #9DBA7C;         /* 8.1:1 */
+  --color-sage-soft: #222A1A;
+  --color-rose: #F07171;         /* 6.1:1 */
+  --color-rose-soft: #3A1F1F;
+  --color-danger: #F2867A;       /* 7.1:1; fill with on-accent 7.3:1 */
+  --color-danger-soft: #3A1C18;
+  --color-danger-hover: #F59E94;
+
+  --color-on-accent: #1A150E;
+  --color-inverse: #EDE6DA;
+  --color-on-inverse: #1F1B14;   /* 13.8:1 */
+  --color-danger-on-inverse: #B42318; /* 5.3:1 */
+  --color-feature: #241F17;      /* hero tile keeps white text, 16.4:1 */
+  --color-scrim: rgb(0 0 0 / 0.64);
+  --color-scrim-clear: rgb(0 0 0 / 0);
+  --color-focus-halo: rgb(210 181 119 / 0.32);
+  --color-warning: #E0B25C;
+  --feature-edge: 35%;           /* gold border on the hero tile */
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 28px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 24px 64px rgb(0 0 0 / 0.6);
+}
+
+/* Motion — durations and distances. Distances collapse to zero under
+   prefers-reduced-motion (see bottom of file), so every transform-based
+   motion becomes a plain opacity fade without touching each component. */
+:root {
+  --dur-press: 160ms;
+  --dur-hover: 180ms;
+  --dur-enter: 240ms;
+  --dur-exit: 160ms;
+  --dur-sheet: 380ms;
+
+  --press-scale: 0.97;      /* buttons */
+  --press-scale-icon: 0.9;  /* small icon buttons */
+  --press-scale-card: 0.985;
+  --rise: 8px;              /* entrance offset */
+  --hover-zoom: 1.04;       /* card image hover */
+  --pop-from: 0.96;         /* modal / popover entrance scale */
+  --sheet-from: 100%;       /* bottom-sheet entrance offset */
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Keyboard focus never lands under the floating multi-select bar
+     (bar + mobile tab bar on phones, bar alone on desktop). */
+  html:has(.bulk-bar) {
+    scroll-padding-bottom: calc(176px + env(safe-area-inset-bottom));
+  }
+
+  /* ...nor under the sticky closet toolbar at the top */
+  html:has(.results-bar) {
+    scroll-padding-top: 72px;
+  }
+
+  @media (min-width: 768px) {
+    html:has(.bulk-bar) {
+      scroll-padding-bottom: 112px;
+    }
+  }
+
+  /* No double-tap-to-zoom delay on anything tappable */
+  a,
+  button,
+  label,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    background: var(--color-cream);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    color: var(--color-ink);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  /* Tailwind v4 preflight sets cursor:default on buttons */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  /* One visible, consistent focus ring for keyboard users */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-gold-strong);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--color-subtle);
+    opacity: 1;
+  }
+}
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 body.no-scroll {
   overflow: hidden;
 }
 
-.card {
-  background: white;
-  border: 1px solid var(--border-primary);
-  border-radius: 24px;
-  padding: 22px;
-  overflow: hidden;
+/* ---------- Components ---------- */
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.875rem;
+    line-height: 1;
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
+  }
+
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .eyebrow,
+  .field-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .text-supporting {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  /* Buttons ------------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.125rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-hover) ease,
+      border-color var(--dur-hover) ease,
+      color var(--dur-hover) ease,
+      box-shadow var(--dur-hover) ease,
+      transform var(--dur-press) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(var(--press-scale));
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--color-gold-strong);
+    color: var(--color-on-accent);
+    box-shadow: 0 1px 2px rgb(31 27 20 / 0.12);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-gold-hover);
+  }
+
+  .btn-secondary {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-color: var(--color-line);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-sunken);
+    border-color: var(--color-line-strong);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink-soft);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-sunken);
+  }
+
+  .btn-danger {
+    background: var(--color-danger);
+    color: var(--color-on-accent);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-danger-hover);
+  }
+
+  .btn-lg {
+    min-height: 52px;
+    padding: 0 1.5rem;
+    font-size: 1rem;
+  }
+
+  /* Square icon button, 44×44 touch target */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-ink-soft);
+    transition:
+      background-color var(--dur-hover) ease,
+      border-color var(--dur-hover) ease,
+      color var(--dur-hover) ease,
+      transform var(--dur-press) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-icon:active {
+    transform: scale(var(--press-scale-icon));
+  }
+
+  /* The glyph itself squeezes a touch more: reads as a physical press */
+  .btn-icon app-icon {
+    display: inline-flex;
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+
+  .btn-icon:active app-icon {
+    transform: scale(0.9);
+  }
+
+  .btn-icon:hover {
+    background: var(--color-sunken);
+    border-color: var(--color-line-strong);
+  }
+
+  .btn-icon.is-favorite {
+    color: var(--color-rose);
+  }
+
+  .btn-icon.is-dirty {
+    color: var(--color-sage);
+    background: var(--color-sage-soft);
+    border-color: var(--color-sage);
+  }
+
+  .link {
+    color: var(--color-gold-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  .link:hover {
+    color: var(--color-gold-hover);
+  }
+
+  /* Chips / tags -------------------------------------------------------- */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-sunken);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* Selectable chip (toggle button) */
+  .chip-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 40px;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition:
+      background-color var(--dur-hover) ease,
+      border-color var(--dur-hover) ease,
+      color var(--dur-hover) ease,
+      transform var(--dur-press) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .chip-toggle:active:not(:disabled) {
+    transform: scale(var(--press-scale));
+  }
+
+  .chip-toggle:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .chip-toggle[aria-pressed="true"] {
+    background: var(--color-gold-soft);
+    border-color: var(--color-gold-strong);
+    color: var(--color-ink);
+  }
+
+  /* Forms --------------------------------------------------------------- */
+  .input,
+  .select,
+  .textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 1rem; /* 16px prevents iOS zoom on focus */
+    transition: border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+  }
+
+  .textarea {
+    min-height: 7rem;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .input:focus-visible,
+  .select:focus-visible,
+  .textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-gold-strong);
+    box-shadow: 0 0 0 3px var(--color-focus-halo);
+  }
+
+  .input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  .form-error {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+  }
+
+  /* Dialogs ------------------------------------------------------------- */
+  .dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: var(--color-scrim);
+    /* Animate the scrim colour, not opacity: opacity would also fade the
+       sheet inside, hiding its slide. */
+    transition: background-color var(--dur-enter) var(--ease-out);
+  }
+
+  /* Mobile: bottom sheet. >= 640px: centered dialog */
+  .dialog {
+    width: 100%;
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border-radius: 24px 24px 0 0;
+    box-shadow: var(--shadow-overlay);
+    overflow: hidden;
+    outline: none;
+    transition:
+      transform var(--dur-sheet) var(--ease-drawer),
+      opacity var(--dur-enter) var(--ease-out);
+  }
+
+  .dialog > * {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dialog-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: inherit;
+  }
+
+  .dialog-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem 4rem 0;
+  }
+
+  .dialog-header app-stepper-indicator {
+    display: block;
+  }
+
+  .dialog-close {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    border-color: transparent;
+  }
+
+  .dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0.25rem 1.5rem 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dialog-footer {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem calc(1rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+
+  .dialog-title {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  @media (min-width: 640px) {
+    .dialog-overlay {
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .dialog {
+      max-width: 40rem;
+      max-height: min(88dvh, 860px);
+      border-radius: 24px;
+      transition:
+        transform var(--dur-enter) var(--ease-out),
+        opacity var(--dur-enter) var(--ease-out);
+    }
+
+    .dialog-footer {
+      padding-bottom: 1.25rem;
+    }
+  }
+
+  /* Loader -------------------------------------------------------------- */
+  .loader {
+    width: 4rem;
+    height: 4rem;
+    border: 0.375rem solid var(--color-sunken);
+    border-top-color: var(--color-gold-strong);
+    border-right-color: var(--color-gold);
+    border-radius: 50%;
+    animation: gira-spin 0.8s linear infinite;
+  }
+
+  .sr-only-focusable:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@keyframes gira-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gira-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+/* ==========================================================================
+   Motion layer
+   Entrances use @starting-style + transitions (interruptible: closing a
+   dialog mid-entrance reverses from where it is instead of jumping).
+   Exits use Angular's `animate.leave="is-leaving"`, which waits for the
+   leaving element's own transition before removing it from the DOM.
+   ========================================================================== */
+
+/* --- Modal overlay + dialog (bottom sheet on mobile, centered >= 640px) --- */
+@starting-style {
+  .dialog-overlay {
+    background-color: var(--color-scrim-clear);
+  }
+
+  .dialog {
+    transform: translateY(var(--sheet-from));
+  }
+}
+
+/* Exit is faster than entrance; the overlay's own fade sets how long
+   Angular keeps the node, so the panel must finish within it. */
+.dialog-overlay.is-leaving {
+  background-color: var(--color-scrim-clear);
+  pointer-events: none;
+  transition: background-color 200ms var(--ease-out);
+}
+
+.dialog-overlay.is-leaving .dialog {
+  transform: translateY(var(--sheet-from));
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (min-width: 640px) {
+  @starting-style {
+    .dialog {
+      opacity: 0;
+      transform: translateY(var(--rise)) scale(var(--pop-from));
+    }
+  }
+
+  .dialog-overlay.is-leaving .dialog {
+    opacity: 0;
+    transform: scale(var(--pop-from));
+    transition:
+      transform var(--dur-exit) var(--ease-out),
+      opacity var(--dur-exit) var(--ease-out);
+  }
+}
+
+/* Profile popover hangs from the avatar (top-right): it drops in slightly
+   from above and scales from that corner (transform-origin set in page.css). */
+@media (min-width: 640px) {
+  @starting-style {
+    .profile-overlay .dialog {
+      opacity: 0;
+      transform: translateY(calc(var(--rise) * -0.5)) scale(var(--pop-from));
+    }
+  }
+
+  .profile-overlay.is-leaving .dialog {
+    transform: translateY(calc(var(--rise) * -0.5)) scale(var(--pop-from));
+  }
+}
+
+/* --- Garment detail: sheet on mobile, side panel on desktop --- */
+.detail-slot {
+  background-color: var(--color-scrim);
+  transition: background-color var(--dur-enter) var(--ease-out);
+}
+
+.detail-panel {
   transition:
-    transform .25s ease,
-    box-shadow .25s ease,
-    border-color .25s ease;
-  box-shadow: var(--shadow-sm);
+    transform var(--dur-sheet) var(--ease-drawer),
+    opacity var(--dur-enter) var(--ease-out);
 }
 
-.secondary-text {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  color: rgb(145, 141, 141);
-  font-weight: 400;
-  color: #817d76;
+@starting-style {
+  .detail-slot {
+    background-color: var(--color-scrim-clear);
+  }
+
+  .detail-panel {
+    transform: translateY(var(--sheet-from));
+  }
 }
 
-.premium-title {
-  font-family: "DM Sans", sans-serif;
+.detail-slot.is-leaving {
+  background-color: var(--color-scrim-clear);
+  pointer-events: none;
+  transition: background-color 200ms var(--ease-out);
 }
 
-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 16px;
-  cursor: pointer;
-  box-shadow:
-    0 10px 25px rgba(196, 168, 106, .18);
+.detail-slot.is-leaving .detail-panel {
+  transform: translateY(var(--sheet-from));
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (min-width: 768px) {
+  .detail-slot {
+    background-color: transparent;
+    transition: none;
+  }
+
+  .detail-panel {
+    transition:
+      transform var(--dur-enter) var(--ease-out),
+      opacity var(--dur-enter) var(--ease-out);
+  }
+
+  @starting-style {
+    .detail-slot {
+      background-color: transparent;
+    }
+
+    .detail-panel {
+      opacity: 0;
+      transform: translateX(calc(var(--rise) * 2));
+    }
+  }
+
+  /* The grid column collapses as soon as the panel closes, so on desktop it
+     leaves instantly instead of fading inside a column that no longer exists. */
+  .detail-slot.is-leaving,
+  .detail-slot.is-leaving .detail-panel {
+    transition: none;
+  }
+}
+
+/* --- Small content swaps (view change, delete confirmation) --- */
+.rise-in {
   transition:
-    transform .25s ease,
-    box-shadow .25s ease,
-    background .25s ease;
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out);
 }
 
-button:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 15px 30px rgba(196, 168, 106, .25);
+@starting-style {
+  .rise-in {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
 }
 
-.primary-btn {
-  gap: 10px;
-  height: 32px;
-  padding: 0 10px;
-  background: #C4A86A;
-  color: white;
-  font-family: "Inter", sans-serif;
-  font-weight: 600;
+/* Hover-only effects stay off touch screens, where :hover sticks after a tap */
+@media (hover: none), (pointer: coarse) {
+  :root {
+    --hover-zoom: 1;
+  }
 }
 
-.primary-btn:hover {
-  background: #B38E43;
-  transform: translateY(-2px);
-  box-shadow:
-    0 15px 30px rgba(196, 168, 106, .25);
-}
+/* Respect users who ask for less motion: no movement, no scaling, but keep
+   short opacity/color fades because they still help explain what changed. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+    --press-scale-icon: 1;
+    --press-scale-card: 1;
+    --rise: 0px;
+    --hover-zoom: 1;
+    --pop-from: 1;
+    --sheet-from: 0%;
+    --dur-sheet: var(--dur-enter);
+  }
 
-.secondary-btn {
-  background: transparent;
-  color: #6B5F3E;
-  border: 1px solid #D8CDA0;
-  border-radius: 999px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
-}
+  .btn-icon:active app-icon {
+    transform: none;
+  }
 
-.secondary-btn:hover {
-  background: #F1ECDA;
-}
+  /* Sheets can't slide here, so they fade instead of popping in/out */
+  .dialog,
+  .detail-panel {
+    transition: opacity var(--dur-enter) ease;
+  }
 
-h1,
-h2,
-h3 {
-  font-weight: 600;
-}
+  @starting-style {
+    .dialog,
+    .detail-panel {
+      opacity: 0;
+    }
+  }
 
-.card-title {
-  font-weight: 500;
-}
+  .dialog-overlay.is-leaving .dialog,
+  .detail-slot.is-leaving .detail-panel {
+    opacity: 0;
+    transition: opacity var(--dur-exit) ease;
+  }
 
-button {
-  font-weight: 600;
-}
+  html {
+    scroll-behavior: auto;
+  }
 
-.label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  /* Status spinner keeps turning (it carries meaning), just calmer */
+  .loader {
+    animation-duration: 1.6s;
+  }
 }

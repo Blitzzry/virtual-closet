@@ -1,0 +1,110 @@
+@if (garments().length === 0) {
+<section class="welcome card" aria-labelledby="welcome-title">
+  <div class="welcome-copy">
+    <p class="eyebrow">{{ 'HOME.WELCOME_EYEBROW' | translate }}</p>
+    <h2 id="welcome-title" class="font-display welcome-title">{{ 'HOME.WELCOME_TITLE' | translate }}</h2>
+    <p class="text-supporting">{{ 'CLOSET.EMPTY_STATE' | translate }}</p>
+    <ol class="welcome-steps" role="list">
+      <li><span class="step-num">1</span>{{ 'HOME.STEP_1' | translate }}</li>
+      <li><span class="step-num">2</span>{{ 'HOME.STEP_2' | translate }}</li>
+      <li><span class="step-num">3</span>{{ 'HOME.STEP_3' | translate }}</li>
+    </ol>
+    <button type="button" class="btn btn-primary btn-lg self-start" (click)="upload.emit()">
+      <app-icon [name]="'plus'" [size]="'sm'"></app-icon>
+      {{ 'CLOSET.UPLOAD_FIRST' | translate }}
+    </button>
+  </div>
+  <div class="welcome-art" aria-hidden="true">
+    <app-icon [name]="'hanger'" [size]="'xl'"></app-icon>
+  </div>
+</section>
+} @else {
+<div class="bento">
+  <!-- AI outfit: the hero tile -->
+  <section class="tile tile-outfit" aria-labelledby="outfit-tile-title">
+    <div class="outfit-copy">
+      <p class="eyebrow eyebrow-on-dark">
+        <app-icon [name]="'stars'" [size]="'xxs'"></app-icon>
+        {{ 'HOME.AI_EYEBROW' | translate }}
+      </p>
+      <h2 id="outfit-tile-title" class="outfit-title">{{ 'HOME.AI_TITLE' | translate }}</h2>
+      <p class="outfit-text">{{ 'HOME.AI_TEXT' | translate }}</p>
+      <button type="button" class="btn btn-lg btn-on-dark" (click)="outfit.emit()" aria-haspopup="dialog">
+        {{ 'NAV.MAKE_OUTFIT' | translate }}
+        <app-icon [name]="'chevron-right'" [size]="'sm'"></app-icon>
+      </button>
+    </div>
+    <div class="outfit-collage" aria-hidden="true">
+      @for (g of collage(); track g.id; let i = $index) {
+      <img [src]="g.imageUrl" alt="" class="collage-{{ i }}" loading="lazy" />
+      }
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <button type="button" class="tile tile-stat" (click)="openCloset.emit('all')">
+    <span class="stat-icon"><app-icon [name]="'closet'" [size]="'sm'"></app-icon></span>
+    <span class="stat-value">{{ garments().length }}</span>
+    <span class="stat-label">{{ 'HOME.STAT_TOTAL' | translate }}</span>
+    <app-icon [name]="'chevron-right'" [size]="'sm'" class="stat-arrow"></app-icon>
+  </button>
+
+  <button type="button" class="tile tile-stat" (click)="openCloset.emit('favorites')">
+    <span class="stat-icon stat-icon-rose"><app-icon [name]="'heart'" [size]="'sm'"></app-icon></span>
+    <span class="stat-value">{{ favorites() }}</span>
+    <span class="stat-label">{{ 'FILTERS.FAVORITES' | translate }}</span>
+    <app-icon [name]="'chevron-right'" [size]="'sm'" class="stat-arrow"></app-icon>
+  </button>
+
+  <button type="button" class="tile tile-stat" (click)="openCloset.emit('laundry')">
+    <span class="stat-icon stat-icon-sage"><app-icon [name]="'washing-machine'" [size]="'sm'"></app-icon></span>
+    <span class="stat-value">{{ laundry() }}</span>
+    <span class="stat-label">{{ 'HOME.STAT_LAUNDRY' | translate }}</span>
+    <app-icon [name]="'chevron-right'" [size]="'sm'" class="stat-arrow"></app-icon>
+  </button>
+
+  <button type="button" class="tile tile-add" (click)="upload.emit()">
+    <span class="add-icon"><app-icon [name]="'plus'" [size]="'xs'"></app-icon></span>
+    <span class="stat-label">{{ 'CLOSET.UPLOAD_GARMENT' | translate }}</span>
+    <span class="add-hint">{{ 'HOME.ADD_HINT' | translate }}</span>
+  </button>
+
+  <!-- Recently added -->
+  <section class="tile tile-recent" aria-labelledby="recent-title">
+    <div class="tile-head">
+      <h2 id="recent-title" class="tile-title">{{ 'HOME.RECENT' | translate }}</h2>
+      <button type="button" class="link text-sm" (click)="openCloset.emit('all')">{{ 'HOME.SEE_ALL' | translate }}</button>
+    </div>
+    <ul class="recent-list" role="list">
+      @for (g of recent(); track g.id) {
+      <li>
+        <button type="button" class="recent-item" (click)="selectGarment.emit(g.id)"
+          [attr.aria-label]="'CARD.VIEW_DETAILS' | translate: { name: g.name }">
+          <img [src]="g.imageUrl" [alt]="g.name" loading="lazy" width="120" height="160" />
+          <span class="recent-name">{{ g.name }}</span>
+        </button>
+      </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Category breakdown -->
+  <section class="tile tile-categories" aria-labelledby="cat-title">
+    <div class="tile-head">
+      <h2 id="cat-title" class="tile-title">{{ 'HOME.BY_CATEGORY' | translate }}</h2>
+    </div>
+    <ul class="cat-list" role="list">
+      @for (c of categoryRows(); track c.key) {
+      <li class="cat-row">
+        <span class="cat-name">
+          <app-icon [name]="c.key" [size]="'xxs'"></app-icon>
+          {{ c.label | translate }}
+        </span>
+        <span class="cat-bar" aria-hidden="true"><span [style.transform]="'scaleX(' + c.scale + ')'"></span></span>
+        <span class="cat-count">{{ c.count }}</span>
+      </li>
+      }
+    </ul>
+  </section>
+</div>
+}

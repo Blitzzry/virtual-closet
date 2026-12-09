@@ -37,6 +37,32 @@ export class SideBar implements OnChanges {
   editedCategory = signal<ClothingCategory>(this.clot.category)
   @Output() close = new EventEmitter<void>();
   @Output() addFav = new EventEmitter<void>()
+  @Output() remove = new EventEmitter<void>()
+  confirmingDelete: boolean = false
+  categoryLabels: Record<ClothingCategory, string> = {
+    tops: "CATEGORIES.TOPS",
+    bottoms: "CATEGORIES.BOTTOMS",
+    dresses: "CATEGORIES.DRESSES",
+    outerwear: "CATEGORIES.OUTERWEAR",
+    shoes: "CATEGORIES.SHOES",
+    accessories: "CATEGORIES.ACCESSORIES",
+  };
+
+  /** Swap to the confirmation and keep keyboard focus inside the panel. */
+  askDelete() {
+    this.confirmingDelete = true
+    setTimeout(() => document.getElementById('confirm-cancel')?.focus())
+  }
+
+  cancelDelete() {
+    this.confirmingDelete = false
+    setTimeout(() => document.getElementById('delete-trigger')?.focus())
+  }
+
+  deleteGarment() {
+    this.confirmingDelete = false
+    this.remove.emit()
+  }
   
   addGrmtFav() {
     this.addFav.emit()
@@ -95,8 +121,12 @@ export class SideBar implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['idSelectedClot']) {
+      this.editing = false
+      this.confirmingDelete = false
+    }
     if (this.idSelectedClot !== null) {
-      this.clot = this.clots.find(garment => garment.id == this.idSelectedClot)!
+      this.clot = this.clots.find(garment => garment.id == this.idSelectedClot) ?? this.clot
     }
   }
 }

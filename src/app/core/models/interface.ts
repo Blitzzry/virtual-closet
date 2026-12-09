@@ -14,6 +14,8 @@ export interface ClothingItem {
   isFavorite: boolean;
   imageUrl: string;
   isDirty: boolean;
+  /** Exact path of the image in the `images` bucket (garment.bucket_path). */
+  bucketPath?: string;
 }
 
 export interface AiAnswer {
@@ -42,4 +44,32 @@ export interface GarmentRow {
   imageUrl: string;
   created_at: string;
   is_dirty: boolean;
+  bucket_path?: string;
+}
+
+/** Lifecycle of one photo inside a multi-photo upload. */
+export type BatchStatus =
+  | 'queued'     // waiting its turn
+  | 'waiting'    // paused to respect the AI's free-tier rate limit
+  | 'analyzing'  // request in flight
+  | 'ready'      // garment detected, can be reviewed and saved
+  | 'rejected'   // the AI says it is not a garment
+  | 'error'      // analysis or saving failed
+  | 'saving'
+  | 'saved';
+
+export interface BatchEntry {
+  key: string;
+  file: File;
+  fileName: string;
+  previewUrl: string;
+  blob: Blob | null;
+  status: BatchStatus;
+  item: ClothingItem | null;
+  /** AI explanation when the photo is not a garment. */
+  reason: string | null;
+  /** Translation key describing an error. */
+  errorKey: string | null;
+  /** Epoch ms when a paused entry will try again. */
+  retryAt: number | null;
 }

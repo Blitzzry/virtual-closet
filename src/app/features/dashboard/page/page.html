@@ -1,67 +1,232 @@
-<div class="flex w-full h-full gap-5 overflow-scroll">
-    <div [class.modal-open]="clothingService.modalActive() !== null" class="flex flex-col gap-2 w-full h-full relative">
-        @if (authService.userIsLoggedIn() == false){
-        <div class="flex w-full h-screen justify-center items-center mb-3 gap-2 px-3">
-            <button class="log-in-btn px-6! py-4! md:py-8!" (click)="logIn()">{{'AUTH.LOGIN_BUTTON' | translate}}</button>
-            <button class="sign-up-btn px-6! py-4! md:py-8!" (click)="signUp()">{{'AUTH.SIGN_UP_BUTTON' | translate}}</button>
-        </div>
-        } @else {
-        <app-top-bar [userName]="authService.currentUser()?.user_metadata?.['name']"
-            (openOutfitMaker)="clothingService.activeModal('OutfitMaker')"></app-top-bar>
-        @if (clothingService.savedGarment().length > 0) {
-        <div class="flex flex-col md:flex-row">
-            <div class="flex flex-col gap-2 max-w-sm pl-2 md:pl-8">
-                <app-categories-filter class="overflow-x-scroll"
-                    [categoryCounter]="clothingService.categoryCount()"></app-categories-filter>
-            </div>
-            <div class="flex flex-col mt-2 px-4 md:mx-4 md:px-16 w-full">
-                <div class="flex w-full justify-between mb-5 items-center">
-                    <div class="flex gap-2 items-center">
-                        <span class="font-semibold">{{'CLOSET.TITLE' | translate}}</span>
-                        <span class="bg-amber-100 rounded-xl p-1">{{ clothingService.savedGarment().length }}</span>
-                    </div>
-                    <button class="primary-btn w-fit py-6!" (click)="clothingService.activeModal('uploader')">
-                        <app-icon [name]="'upload'" />
-                        {{'CLOSET.UPLOAD_GARMENT' | translate}}
-                    </button>
-                </div>
-                <div class="grid grid-cols-2 md:flex gap-7 justify-center flex-wrap items-center">
-                    @for (item of this.clothingService.filteredClots(); track $index) {
-                    <app-clothing-card class="w-auto" [category]="item.category" [colors]="item.colors"
-                        [imageUrl]="item.imageUrl" [name]="item.name" [style]="'home'"
-                        (selectClot)="selectClot(item.id)" [isFavorite]="item.isFavorite" [isDirty]="item.isDirty"
-                        (drtyGrmnt)="clothingService.addToLaundry(item.id)"
-                        (delGarment)="deleteGarment(item.id, item.imageUrl)"
-                        (addFav)="clothingService.addGarmentFav(item.id)"></app-clothing-card>
-                    }
-                </div>
-            </div>
-        </div>
-        } @else {
-        <div class="w-full items-center justify-center flex flex-col gap-3">
-            <span class="text-center">{{'CLOSET.EMPTY_STATE' | translate}}</span>
-            <button class="primary-btn py-7!" (click)="clothingService.activeModal('uploader')">
-                <app-icon [name]="'upload'" />
-                {{'CLOSET.UPLOAD_GARMENT' | translate}}
+@if (!authService.authReady()) {
+<div class="grid min-h-dvh place-items-center" role="status">
+  <div class="loader" aria-hidden="true"></div>
+</div>
+} @else if (!authService.userIsLoggedIn()) {
+<app-landing></app-landing>
+} @else {
+<a href="#main" class="skip-link">{{ 'NAV.SKIP' | translate }}</a>
+<p class="sr-only" role="status" aria-live="polite">
+  @if (clothingService.bulkMessage(); as m) { {{ (m.key === 'BULK.ERROR' ? m.key : plural(m.key, m.count)) | translate: { count: m.count } }} }
+</p>
+
+<app-main-nav [active]="view()" (upload)="openModal('uploader')" (outfit)="openModal('OutfitMaker')"
+  (profile)="openModal('profile')"></app-main-nav>
+
+@if (showToTop()) {
+<button type="button" class="to-top" animate.leave="is-leaving" [class.with-detail]="detailOpen() && isDesktop()"
+  [attr.aria-label]="'COMMON.BACK_TO_TOP' | translate" [attr.title]="'COMMON.BACK_TO_TOP' | translate"
+  (click)="scrollToTop()">
+  <app-icon [name]="'arrow-up'" [size]="'sm'"></app-icon>
+</button>
+}
+
+<div class="shell" [class.has-detail]="detailOpen()">
+  <main id="main" class="shell-main" tabindex="-1">
+    <app-top-bar [userName]="authService.currentUser()?.user_metadata?.['name']" [view]="view()"
+      (openOutfitMaker)="openModal('OutfitMaker')" (upload)="openModal('uploader')"
+      (profile)="openModal('profile')"></app-top-bar>
+
+    @if (view() === 'home') {
+    <app-home-overview class="rise-in" (outfit)="openModal('OutfitMaker')" (upload)="openModal('uploader')"
+      (selectGarment)="selectClot($event)" (openCloset)="goToCloset($event)"></app-home-overview>
+    } @else {
+    <div class="rise-in">
+    @if (clothingService.savedGarment().length > 0) {
+    <div class="closet">
+      <aside class="closet-filters">
+        <app-categories-filter [categoryCounter]="clothingService.categoryCount()"></app-categories-filter>
+      </aside>
+
+      <section class="closet-results" aria-labelledby="results-title">
+        <h2 id="results-title" class="sr-only">{{ 'CLOSET.RESULTS' | translate }}</h2>
+        <div #resultsBar class="results-bar" [class.is-selecting]="clothingService.selectionMode()" [class.is-stuck]="resultsStuck()">
+          <p class="results-count" aria-live="polite">
+            @if (clothingService.selectionMode()) {
+            {{ plural('BULK.SELECTED', clothingService.selectedItems().length) | translate: { count: clothingService.selectedItems().length } }}
+            } @else {
+            {{ 'CLOSET.SHOWING' | translate: { count: clothingService.filteredClots().length, total: clothingService.savedGarment().length } }}
+            }
+          </p>
+          <div class="results-actions">
+            @if (clothingService.selectionMode()) {
+            <button type="button" class="btn btn-ghost btn-sm" [disabled]="clothingService.filteredClots().length === 0"
+              (click)="clothingService.toggleSelectAll()">
+              {{ (clothingService.allVisibleSelected() ? 'BULK.SELECT_NONE' : 'BULK.SELECT_ALL') | translate }}
             </button>
+            }
+            <button type="button" id="select-toggle" class="btn btn-sm"
+              [class.btn-secondary]="!clothingService.selectionMode()" [class.btn-ghost]="clothingService.selectionMode()"
+              (click)="toggleSelection()">
+              @if (clothingService.selectionMode()) {
+              {{ 'COMMON.CANCEL' | translate }}
+              } @else {
+              <app-icon [name]="'select'" [size]="'sm'"></app-icon>
+              {{ 'BULK.SELECT' | translate }}
+              }
+            </button>
+          </div>
+        </div>
+        @if (clothingService.filteredClots().length > 0) {
+        <ul class="garment-grid" role="list">
+          @for (item of clothingService.filteredClots(); track item.id) {
+          <li>
+            <app-clothing-card [category]="item.category" [colors]="item.colors" [imageUrl]="item.imageUrl"
+              [name]="item.name" [style]="'home'" [isFavorite]="item.isFavorite" [isDirty]="item.isDirty"
+              [selectable]="clothingService.selectionMode()" [selected]="clothingService.selectedIds().has(item.id)"
+              (toggleSelect)="clothingService.toggleSelected(item.id)" (startSelect)="clothingService.enterSelection(item.id)"
+              (selectClot)="selectClot(item.id)" (drtyGrmnt)="clothingService.addToLaundry(item.id)"
+              (addFav)="clothingService.addGarmentFav(item.id)"></app-clothing-card>
+          </li>
+          }
+        </ul>
+
+        @if (clothingService.selectionMode()) {
+        <div class="bulk-bar" role="group" [attr.aria-label]="'BULK.TOOLBAR' | translate" [attr.aria-busy]="clothingService.bulkBusy()"
+          [class.is-busy]="clothingService.bulkBusy()" animate.leave="is-leaving">
+          <p class="bulk-count">
+            <span class="bulk-count-num">
+              @if (clothingService.bulkBusy()) {
+              <span class="bulk-spinner" aria-hidden="true"></span>
+              } @else {
+              {{ clothingService.selectedItems().length }}
+              }
+            </span>
+            <span class="bulk-count-label">{{ plural('BULK.SELECTED_SHORT', clothingService.selectedItems().length) | translate }}</span>
+          </p>
+          <div class="bulk-actions">
+            <button type="button" class="bulk-btn" [disabled]="!hasSelection() || clothingService.bulkBusy()"
+              (click)="clothingService.bulkToggle('isFavorite')">
+              <app-icon [name]="clothingService.allSelectedFavorite() ? 'heart-fill' : 'heart'" [size]="'sm'"></app-icon>
+              <span>{{ (clothingService.allSelectedFavorite() ? 'BULK.UNFAVORITE' : 'BULK.FAVORITE') | translate }}</span>
+            </button>
+            <button type="button" class="bulk-btn" [disabled]="!hasSelection() || clothingService.bulkBusy()"
+              (click)="clothingService.bulkToggle('isDirty')">
+              <app-icon [name]="clothingService.allSelectedDirty() ? 'washing-machine-fill' : 'washing-machine'" [size]="'sm'"></app-icon>
+              <span>{{ (clothingService.allSelectedDirty() ? 'BULK.CLEAN' : 'BULK.LAUNDRY') | translate }}</span>
+            </button>
+            <button type="button" class="bulk-btn bulk-btn-danger" [disabled]="!hasSelection() || clothingService.bulkBusy()"
+              (click)="openModal('bulkDelete')">
+              <app-icon [name]="'trash'" [size]="'sm'"></app-icon>
+              <span>{{ 'BULK.DELETE' | translate }}</span>
+            </button>
+          </div>
         </div>
         }
-        @if (clothingService.modalActive() == 'OutfitMaker') {
-        <div class="modal-overlay">
-            <app-outfit-maker class="overflow-scroll modal rounded-xl mx-2" (close)="closeModal()"></app-outfit-maker>
+        } @else {
+        <div class="empty card">
+          <app-icon [name]="'filter-off'" [size]="'md'" class="empty-icon"></app-icon>
+          <p class="font-semibold">{{ 'CLOSET.NO_RESULTS' | translate }}</p>
+          <button type="button" class="btn btn-secondary" (click)="clothingService.clearFilters()">
+            {{ 'FILTERS.CLEAR' | translate }}
+          </button>
         </div>
         }
-        @if (clothingService.modalActive() == 'uploader') {
-        <div class="modal-overlay">
-            <app-upload-garment class="modal rounded-xl" (close)="closeModal()"></app-upload-garment>
-        </div>
-        }}
+      </section>
     </div>
-    @if(clothingService.modalActive() == 'preview'){
-    <div [class.modal-overlay]="clothingService.windowWidth() <= 768" class="md:w-102 md:side-bar md:mt-10">
-        <app-side-bar [class.modal]="clothingService.windowWidth() <= 768"
-            (addFav)="clothingService.addGarmentFav(idSelectedClot())" [idSelectedClot]="idSelectedClot()"
-            (close)="clothingService.modalActive.set(null)" [clots]="clothingService.savedGarment()"></app-side-bar>
+    } @else {
+    <div class="empty card">
+      <app-icon [name]="'hanger'" [size]="'lg'" class="empty-icon"></app-icon>
+      <p class="font-semibold text-lg">{{ 'CLOSET.EMPTY_TITLE' | translate }}</p>
+      <p class="text-supporting max-w-sm">{{ 'CLOSET.EMPTY_STATE' | translate }}</p>
+      <button type="button" class="btn btn-primary btn-lg" (click)="openModal('uploader')">
+        <app-icon [name]="'plus'" [size]="'sm'"></app-icon>
+        {{ 'CLOSET.UPLOAD_FIRST' | translate }}
+      </button>
     </div>
     }
+    </div>
+    }
+  </main>
+
+  @if (detailOpen()) {
+  <!-- Desktop: inline sticky column. Mobile: bottom sheet dialog. -->
+  <div class="detail-slot" animate.leave="is-leaving" (click)="onDetailBackdrop($event)">
+ <app-side-bar class="detail-panel" [appDialog]="!isDesktop()" (dismiss)="closeModal()"
+      aria-labelledby="detail-title" (addFav)="clothingService.addGarmentFav(idSelectedClot())"
+      (remove)="deleteSelected()" [idSelectedClot]="idSelectedClot()" (close)="closeModal()"
+      [clots]="clothingService.savedGarment()"></app-side-bar>
+  </div>
+  }
 </div>
+
+@if (clothingService.modalActive() == 'OutfitMaker') {
+<div class="dialog-overlay" animate.leave="is-leaving" (click)="onBackdrop($event)">
+  <app-outfit-maker class="dialog" appDialog aria-labelledby="dialog-title" (dismiss)="closeModal()"
+    (close)="closeModal()"></app-outfit-maker>
+</div>
+}
+@if (clothingService.modalActive() == 'uploader') {
+<div class="dialog-overlay" animate.leave="is-leaving" (click)="onBackdrop($event)">
+  <app-upload-garment class="dialog" appDialog aria-labelledby="dialog-title" (dismiss)="closeModal()"
+    (close)="closeModal()"></app-upload-garment>
+</div>
+}
+@if (clothingService.modalActive() == 'bulkDelete') {
+<div class="dialog-overlay" animate.leave="is-leaving" (click)="onBackdrop($event)">
+  <section class="dialog confirm" appDialog aria-labelledby="bulk-delete-title" aria-describedby="bulk-delete-desc"
+    (dismiss)="closeModal()">
+    <div class="dialog-panel">
+      <div class="dialog-body confirm-body">
+        <div class="confirm-thumbs" aria-hidden="true">
+          @for (g of clothingService.selectedItems().slice(0, 4); track g.id) {
+          <img [src]="g.imageUrl" alt="" width="52" height="66">
+          }
+          @if (clothingService.selectedItems().length > 4) {
+          <span class="confirm-more">+{{ clothingService.selectedItems().length - 4 }}</span>
+          }
+        </div>
+        <h2 id="bulk-delete-title" class="dialog-title">
+          {{ plural('BULK.CONFIRM_TITLE', clothingService.selectedItems().length) | translate: { count: clothingService.selectedItems().length } }}
+        </h2>
+        <p id="bulk-delete-desc" class="text-supporting">{{ 'BULK.CONFIRM_TEXT' | translate }}</p>
+      </div>
+      <footer class="dialog-footer">
+        <button type="button" class="btn btn-secondary flex-1" (click)="closeModal()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="button" class="btn btn-danger flex-1" [disabled]="clothingService.bulkBusy()" (click)="confirmBulkDelete()">
+          @if (clothingService.bulkBusy()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+          {{ 'BULK.DELETING' | translate }}
+          } @else {
+          <app-icon [name]="'trash'" [size]="'sm'"></app-icon>
+          {{ 'BULK.CONFIRM_DELETE' | translate: { count: clothingService.selectedItems().length } }}
+          }
+        </button>
+      </footer>
+    </div>
+  </section>
+</div>
+}
+@if (clothingService.modalActive() == 'profile') {
+<div class="dialog-overlay profile-overlay" animate.leave="is-leaving" (click)="onBackdrop($event)">
+  <section class="dialog profile" appDialog aria-labelledby="profile-title" (dismiss)="closeModal()">
+    <div class="dialog-panel">
+      <header class="profile-head">
+        <div>
+          <p class="eyebrow">{{ 'NAV.PROFILE' | translate }}</p>
+          <h2 id="profile-title" class="profile-name">{{ authService.currentUser()?.user_metadata?.['name'] }}</h2>
+          <p class="text-supporting text-sm">{{ authService.currentUser()?.email }}</p>
+        </div>
+        <button type="button" class="btn-icon" (click)="closeModal()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+          <app-icon [name]="'x'" [size]="'sm'"></app-icon>
+        </button>
+      </header>
+      <div class="profile-body">
+        <div class="profile-row">
+          <span class="text-sm font-medium">{{ 'NAV.LANGUAGE' | translate }}</span>
+          <app-language-switch></app-language-switch>
+        </div>
+        <div class="profile-row">
+          <span class="text-sm font-medium">{{ 'NAV.THEME' | translate }}</span>
+          <app-theme-switch></app-theme-switch>
+        </div>
+        <button type="button" class="btn btn-secondary w-full" (click)="signOut()">
+          <app-icon [name]="'exit'" [size]="'sm'"></app-icon>
+          {{ 'NAV.SIGN_OUT' | translate }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+}
+}

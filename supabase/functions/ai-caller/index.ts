@@ -138,7 +138,18 @@ Example output for a non-garment in Spanish:
       },
     );
     const data = await response.json();
-    return Response.json({ aiAnswer: data }, {
+    // Pass Groq's rate-limit state through so the client can pace uploads
+    // with the real numbers instead of guessing.
+    const h = response.headers;
+    const rateLimit = {
+      status: response.status,
+      limitTokens: Number(h.get("x-ratelimit-limit-tokens")) || null,
+      remainingTokens: Number(h.get("x-ratelimit-remaining-tokens")) || null,
+      resetTokens: h.get("x-ratelimit-reset-tokens"),
+      remainingRequests: Number(h.get("x-ratelimit-remaining-requests")) || null,
+      retryAfter: Number(h.get("retry-after")) || null,
+    };
+    return Response.json({ aiAnswer: data, rateLimit }, {
       headers: corsHeaders,
     });
   }

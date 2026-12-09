@@ -1,4 +1,4 @@
-<button class="favorite-btn" [class]="padding"
-  [class.favorite]="isFavorite" (click)="selectFavorite()">
-    <app-icon [name]="isFavorite ? 'heart-fill' : 'heart'" [size]="size"></app-icon>
+<button type="button" class="btn-icon" [class]="padding" [class.is-favorite]="isFavorite"
+  [attr.aria-pressed]="isFavorite" [attr.aria-label]="label" [attr.title]="label" (click)="selectFavorite()">
+  <app-icon [name]="isFavorite ? 'heart-fill' : 'heart'" [size]="size"></app-icon>
 </button>

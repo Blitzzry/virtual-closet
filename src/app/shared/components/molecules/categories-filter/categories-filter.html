@@ -1,52 +1,40 @@
-<div class="w-full flex md:flex-col gap-1 md:px-2 py-1">
-    @for (item of categories; track $index) {
-    <div class="flex flex-col md:flex-row justify-between md:gap-3 items-center category-filter"
-        [class.selected]="clothingService.selectedCategories().has(item[0])"
-        (click)="clothingService.toggleCategory(item[0], item[1])">
-        <div class="flex md:flex-row flex-col items-center md:gap-2">
-            <app-icon [name]="item[0]" [size]="'xs'" class="category-row icon"></app-icon>
-            <span>{{ categoryLabels[item[0]] | translate }}</span>
-        </div>
-        <div class="flex">
-            <span class="counter flex items-center gap-2 justify-center">
-                {{ item[1] }}
-            </span>
-            @if(clothingService.windowWidth() >= 768){
-            <app-icon [name]="'check'" [size]="'xs'" class="check-icon shrink-0"></app-icon>
-            }
-        </div>
-    </div>
+<nav class="filters" [attr.aria-label]="'FILTERS.LABEL' | translate">
+  <p class="eyebrow filters-heading">{{ 'FILTERS.LABEL' | translate }}</p>
+  <ul class="filter-list" role="list">
+    @for (item of categories; track item[0]) {
+    <li>
+      <button type="button" class="filter" [attr.aria-pressed]="clothingService.selectedCategories().has(item[0])"
+        [disabled]="item[1] === 0" (click)="clothingService.toggleCategory(item[0], item[1])">
+        <app-icon [name]="item[0]" [size]="'sm'" class="filter-icon"></app-icon>
+        <span class="filter-label">{{ categoryLabels[item[0]] | translate }}</span>
+        <span class="counter">{{ item[1] }}</span>
+      </button>
+    </li>
     }
-    <div class="flex flex-col md:flex-row items-center justify-between md:gap-3 category-filter"
-        [class.selected]="clothingService.filterByFavorite() == true"
+  </ul>
+  <p class="eyebrow filters-heading">{{ 'FILTERS.STATUS' | translate }}</p>
+  <ul class="filter-list" role="list">
+    <li>
+      <button type="button" class="filter" [attr.aria-pressed]="clothingService.filterByFavorite()"
         (click)="clothingService.filterByFavorite.set(!clothingService.filterByFavorite())">
-        <div class="flex flex-col md:flex-row items-center gap-2">
-            <app-icon [name]="'heart'" [size]="'xs'" class="category-row icon"></app-icon>
-            <span>{{ 'FILTERS.FAVORITES' | translate}}</span>
-        </div>
-        <div class="flex">
-            <span class="counter flex items-center gap-2 justify-center">
-                {{ numFavGarmnt() }}
-            </span>
-            @if(clothingService.windowWidth() >= 768){
-            <app-icon [name]="'check'" [size]="'xs'" class="check-icon shrink-0"></app-icon>
-            }
-        </div>
-    </div>
-    <div class="flex flex-col md:flex-row items-center justify-between md:gap-3 category-filter"
-        [class.selected]="clothingService.filterByDirty() == true"
+        <app-icon [name]="'heart'" [size]="'sm'" class="filter-icon"></app-icon>
+        <span class="filter-label">{{ 'FILTERS.FAVORITES' | translate }}</span>
+        <span class="counter">{{ numFavGarmnt() }}</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="filter" [attr.aria-pressed]="clothingService.filterByDirty()"
         (click)="clothingService.filterByDirty.set(!clothingService.filterByDirty())">
-        <div class="flex flex-col md:flex-row items-center gap-2">
-            <app-icon [name]="'washing-machine'" [size]="'xs'" class="category-row icon"></app-icon>
-            <span>{{ 'FILTERS.LAUNDRY' | translate}}</span>
-        </div>
-        <div class="flex">
-            <span class="counter flex items-center gap-2 justify-center">
-                {{ numDrtyGarmnt() }}
-            </span>
-            @if(clothingService.windowWidth() >= 768){
-            <app-icon [name]="'check'" [size]="'xs'" class="check-icon shrink-0"></app-icon>
-            }
-        </div>
-    </div>
-</div>
+        <app-icon [name]="'washing-machine'" [size]="'sm'" class="filter-icon"></app-icon>
+        <span class="filter-label">{{ 'FILTERS.LAUNDRY' | translate }}</span>
+        <span class="counter">{{ numDrtyGarmnt() }}</span>
+      </button>
+    </li>
+  </ul>
+  @if (hasActiveFilters()) {
+  <button type="button" class="btn btn-ghost clear-btn" (click)="clearFilters()">
+    <app-icon [name]="'filter-off'" [size]="'sm'"></app-icon>
+    {{ 'FILTERS.CLEAR' | translate }}
+  </button>
+  }
+</nav>

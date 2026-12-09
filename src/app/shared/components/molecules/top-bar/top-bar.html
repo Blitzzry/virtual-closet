@@ -1,20 +1,39 @@
-<div class="w-full card px-8 md:px-8 flex items-center justify-between">
-    <h1 class="text-2xl logo"> {{ 'COMMON.APP_NAME' | translate}} </h1>
-    @if (clothingService.windowWidth() <= 768){ 
-    <div class="flex gap-2 items-center">
-        <button class="primary-btn p-3!" (click)="outfitMaker()"><app-icon [name]="'stars'"></app-icon></button>
-        <span class="principal">{{ userName }}</span>
-        <button class="primary-btn p-3!" (click)="authService.signOut()"><app-icon [name]="'exit'"></app-icon></button>
+<header class="top-bar">
+  <div class="top-bar-mobile">
+    <span class="logo">{{ 'COMMON.APP_NAME' | translate }}</span>
+    <button type="button" class="avatar" (click)="profile.emit()" [attr.aria-label]="'NAV.PROFILE' | translate"
+      aria-haspopup="dialog">
+      {{ initials }}
+    </button>
+  </div>
+
+  <div class="top-bar-main">
+    <div class="min-w-0">
+      @if (view === 'home') {
+      <p class="eyebrow">{{ today }}</p>
+      <h1 class="page-title">{{ 'HOME.GREETING' | translate: { name: firstName } }}</h1>
+      } @else {
+      <p class="eyebrow">{{ 'CLOSET.EYEBROW' | translate }}</p>
+      <h1 class="page-title">
+        {{ 'CLOSET.TITLE' | translate }}
+        <span class="count">{{ clothingService.savedGarment().length }}</span>
+      </h1>
+      }
     </div>
-} @else {
-<div class="flex items-center gap-8">
-    <button class="primary-btn" (click)="outfitMaker()"><app-icon [name]="'stars'"></app-icon>{{ 'NAV.MAKE_OUTFIT' | translate }}</button>
-    <span class="principal">{{ userName }}</span>
-    <button class="primary-btn" (click)="clothingService.signOut()">{{ 'NAV.SIGN_OUT' | translate }}</button>
-    <div>
-        <button (click)="changeLanguage('es')">ES</button>
-        <button (click)="changeLanguage('en')">EN</button>
+
+    <div class="top-bar-actions">
+      <button type="button" class="btn btn-secondary" (click)="outfitMaker()">
+        <app-icon [name]="'stars'" [size]="'sm'"></app-icon>
+        {{ 'NAV.MAKE_OUTFIT' | translate }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="upload.emit()">
+        <app-icon [name]="'plus'" [size]="'sm'"></app-icon>
+        {{ 'CLOSET.UPLOAD_GARMENT' | translate }}
+      </button>
+      <button type="button" class="avatar" (click)="profile.emit()" [attr.aria-label]="'NAV.PROFILE' | translate"
+        aria-haspopup="dialog">
+        {{ initials }}
+      </button>
     </div>
-</div>
-}
-</div>
+  </div>
+</header>
