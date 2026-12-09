@@ -24,7 +24,7 @@
 
     <div class="flex min-w-0 flex-col gap-4">
       <div class="flex flex-col gap-1">
-        <span class="status-chip self-start" [attr.data-status]="e.status">{{ statusLabels[e.status] | translate }}</span>
+        <span class="status-chip self-start" [attr.data-status]="chipStatus(e)">{{ statusLabel(e) | translate }}</span>
         <h2 id="dialog-title" class="review-name" tabindex="-1">{{ e.item?.name || e.fileName }}</h2>
         @if (duplicates().has(e.key)) {
         <p class="dup-note">{{ 'MODAL_UPLOAD.BATCH.DUPLICATE_HINT' | translate }}</p>
@@ -33,6 +33,11 @@
 
       @switch (e.status) {
       @case ('ready') {
+      @if (e.errorKey) {
+      <div class="notice notice-danger" role="alert">
+        <p>{{ e.errorKey | translate }}</p>
+      </div>
+      }
       @if (draft) {
       <div class="field">
         <label class="field-label" for="bt-name">{{ 'GARMENT_FIELDS.NAME' | translate }}</label>
@@ -238,7 +243,7 @@
   <span class="row-info">
     <span class="row-head">
       <span class="row-name">{{ e.item?.name || e.fileName }}</span>
-      <span class="status-chip" [attr.data-status]="e.status">
+      <span class="status-chip" [attr.data-status]="chipStatus(e)">
         @if (e.status === 'waiting') {
         {{ 'MODAL_UPLOAD.BATCH.STATUS.WAITING' | translate: { seconds: secondsLeft(e) } }}
         } @else {
@@ -246,6 +251,9 @@
         }
       </span>
     </span>
+    @if (e.status === 'ready' && e.errorKey) {
+    <span class="row-reason">{{ e.errorKey | translate }}</span>
+    }
     @if (e.item) {
     <span class="row-meta">
       <app-badge [text]="e.item.category"></app-badge>

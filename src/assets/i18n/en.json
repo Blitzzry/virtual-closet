@@ -154,7 +154,8 @@
         "REJECTED": "Not a garment",
         "ERROR": "Error",
         "SAVING": "Saving…",
-        "SAVED": "Saved"
+        "SAVED": "Saved",
+        "NOT_SAVED": "Not saved"
       },
       "DISCARDED": "You discarded “{{name}}”",
       "UNDO": "Undo",
@@ -162,7 +163,11 @@
       "COUNT_READY_ONE": "1 ready",
       "COUNT_SAVED_ONE": "1 saved",
       "COUNT_ISSUES_ONE": "1 with issues"
-    }
+    },
+    "READ_ERROR": "We couldn't open this photo. Try a JPG or PNG image.",
+    "ANALYSIS_ERROR": "We couldn't analyze this photo. Try again in a moment.",
+    "SAVE_ERROR": "We couldn't save this garment. Check your connection and try again.",
+    "SAVING": "Saving…"
   },
   "OUTFIT": {
     "TITLE": "Create a new outfit",

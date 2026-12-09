@@ -116,6 +116,8 @@ export class MockBackend {
   aiCalls = 0;
   /** Methods on the garment table that should fail with 500 (e.g. 'PATCH'). */
   failMethods = new Set<string>();
+  /** Makes every image upload fail, like a dropped connection. */
+  failUploads = false;
 
   find(method: string, pathPart: string) {
     return this.requests.filter((r) => r.method === method && r.path.includes(pathPart));
@@ -183,6 +185,16 @@ export class MockBackend {
     }
     if (p.startsWith('/storage/v1/object/images/') && method === 'POST') {
       const key = p.replace('/storage/v1/object/', '');
+      // Same key rule as Supabase Storage: emoji, accents or ’ are rejected.
+      const name = decodeURIComponent(key.replace('images/', ''));
+      if (this.failUploads || !/^(\w|\/|!|-|\.|\*|'|\(|\)| |&|\$|@|=|;|:|\+|,|\?)*$/.test(name)) {
+        return route.fulfill({
+          status: 400,
+          headers: cors,
+          contentType: 'application/json',
+          body: JSON.stringify({ statusCode: '400', error: 'InvalidKey', message: `Invalid key: ${name}` }),
+        });
+      }
       return json(route, { Key: key, Id: key });
     }
     if (p === '/storage/v1/object/images' && method === 'DELETE') {
@@ -275,9 +287,9 @@ export async function openCloset(page: Page) {
 }
 
 /** PNG files for the multi-photo picker. */
-export function photoFiles(count: number) {
+export function photoFiles(count: number, names: string[] = []) {
   return Array.from({ length: count }, (_, i) => ({
-    name: `foto-${i + 1}.png`,
+    name: names[i] ?? `foto-${i + 1}.png`,
     mimeType: 'image/png',
     buffer: PNG,
   }));

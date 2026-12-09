@@ -145,7 +145,7 @@
       "ERROR_ANALYSIS": "No pudimos analizar esta foto. Toca «Analizar de nuevo» o prueba con otra foto con buena luz.",
       "ERROR_RATE_LIMIT": "La IA está saturada en este momento. Intenta de nuevo en un minuto.",
       "ERROR_DAILY_LIMIT": "Se alcanzó el límite diario gratuito de la IA. Intenta de nuevo más tarde.",
-      "ERROR_SAVE": "No pudimos guardar esta prenda. Revisa tu conexión y vuelve a tocar «Guardar».",
+      "ERROR_SAVE": "No pudimos guardar esta prenda. Revisa tu conexión y vuelve a tocar «Guardar»; no hace falta analizarla otra vez.",
       "STATUS": {
         "QUEUED": "En cola",
         "WAITING": "En espera · {{seconds}} s",
@@ -154,7 +154,8 @@
         "REJECTED": "No es prenda",
         "ERROR": "Error",
         "SAVING": "Guardando…",
-        "SAVED": "Guardada"
+        "SAVED": "Guardada",
+        "NOT_SAVED": "Sin guardar"
       },
       "DISCARDED": "Descartaste «{{name}}»",
       "UNDO": "Deshacer",
@@ -162,7 +163,11 @@
       "COUNT_READY_ONE": "1 lista",
       "COUNT_SAVED_ONE": "1 guardada",
       "COUNT_ISSUES_ONE": "1 con problemas"
-    }
+    },
+    "READ_ERROR": "No pudimos abrir esta foto. Prueba con una imagen JPG o PNG.",
+    "ANALYSIS_ERROR": "No pudimos analizar esta foto. Inténtalo de nuevo en un momento.",
+    "SAVE_ERROR": "No pudimos guardar la prenda. Revisa tu conexión e inténtalo de nuevo.",
+    "SAVING": "Guardando…"
   },
   "OUTFIT": {
     "TITLE": "Crea un nuevo outfit",

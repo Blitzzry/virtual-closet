@@ -123,6 +123,38 @@ test.describe('Multi-photo upload', () => {
     await expect(page.getByRole('list').locator('app-clothing-card')).toHaveCount(8);
   });
 
+  // Reported bug: photos downloaded from shops or named with emoji were
+  // rejected by Storage, and «Analizar de nuevo» spent another AI call.
+  test('photos with emoji or shop names are saved', async ({ page, backend }) => {
+    backend.aiReplies = [garmentReply('Camiseta de fresas'), garmentReply('Sudadera azul', 'tops'), garmentReply('Trench coat', 'outerwear')];
+    await openUploader(page);
+    await dialog(page).locator('app-upload-zone input[type=file]').setInputFiles(
+      photoFiles(3, ['Stylish RoseSeek Women’s Cherry Print Tee.jfif', 'Sudadera holgada de cuello alto con medio cierre ñ.jfif', '🦢♡🎀.jfif']),
+    );
+    await dialog(page).getByRole('button', { name: 'Guardar 3 en el clóset' }).click();
+    await expect(dialog(page).getByRole('heading', { name: '¡Prendas guardadas!' })).toBeVisible();
+    expect(backend.garments).toHaveLength(9);
+  });
+
+  test('a failed save is retried without analyzing again', async ({ page, backend }) => {
+    backend.aiReplies = [garmentReply('Camisa de lino blanca'), garmentReply('Pantalón chino', 'bottoms')];
+    await openUploader(page);
+    await pick(page, 2);
+    backend.failUploads = true;
+    await dialog(page).getByRole('button', { name: 'Guardar 2 en el clóset' }).click();
+
+    const shirt = row(page, 'Camisa de lino blanca');
+    await expect(shirt.locator('.status-chip')).toHaveText('Sin guardar');
+    await expect(shirt).toContainText('no hace falta analizarla otra vez');
+    expect(backend.garments).toHaveLength(6);
+
+    backend.failUploads = false;
+    await dialog(page).getByRole('button', { name: 'Guardar 2 en el clóset' }).click();
+    await expect(dialog(page).getByRole('heading', { name: '¡Prendas guardadas!' })).toBeVisible();
+    expect(backend.garments).toHaveLength(8);
+    expect(backend.find('POST', '/functions/v1/ai-caller')).toHaveLength(2);
+  });
+
   test('a saved garment from this session deletes its own photo', async ({ page, backend }) => {
     backend.aiReplies = [garmentReply('Camisa de lino blanca'), garmentReply('Pantalón chino', 'bottoms')];
     await openUploader(page);

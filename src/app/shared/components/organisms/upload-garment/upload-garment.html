@@ -107,14 +107,18 @@
       </div>
     </div>
   </div>
+  @if (clothingService.saveError()) {
+  <p class="form-error save-error" role="alert">{{ 'MODAL_UPLOAD.SAVE_ERROR' | translate }}</p>
+  }
   <footer class="dialog-footer">
-    <button type="button" class="btn btn-secondary" (click)="toggleEdit()">
+    <button type="button" class="btn btn-secondary" (click)="toggleEdit()" [disabled]="clothingService.savingGarment()">
       <app-icon [name]="editing ? 'check' : 'edit'" [size]="'sm'"></app-icon>
       {{ (editing ? 'COMMON.DONE' : 'COMMON.EDIT') | translate }}
     </button>
-    <button type="button" class="btn btn-primary flex-1" (click)="saveGarment(aiAnswerInfo().item!)">
+    <button type="button" class="btn btn-primary flex-1" (click)="saveGarment(aiAnswerInfo().item!)"
+      [disabled]="clothingService.savingGarment()" [attr.aria-busy]="clothingService.savingGarment()">
       <app-icon [name]="'save'" [size]="'sm'"></app-icon>
-      {{ 'COMMON.SAVE_TO_CLOSET' | translate }}
+      {{ (clothingService.savingGarment() ? 'MODAL_UPLOAD.SAVING' : 'COMMON.SAVE_TO_CLOSET') | translate }}
     </button>
   </footer>
   }
