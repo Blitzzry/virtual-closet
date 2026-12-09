@@ -83,7 +83,13 @@ export class BatchUpload {
   }
 
   statusLabel(e: BatchEntry) {
+    if (e.status === 'ready' && e.errorKey) return 'MODAL_UPLOAD.BATCH.STATUS.NOT_SAVED';
     return this.statusLabels[e.status];
+  }
+
+  /** A garment whose save failed is still "ready" but shown in red. */
+  chipStatus(e: BatchEntry) {
+    return e.status === 'ready' && e.errorKey ? 'error' : e.status;
   }
 
   isOpenable(e: BatchEntry) {

@@ -42,8 +42,15 @@ export class ClothingService {
         "overflow-hidden",
         modal !== null && !(modal === "preview" && isDesktop),
       );
-      if (authService.userIsLoggedIn() !== null) {
-        garmentRep.getAllClots().then((data) => this.savedGarment.set(data));
+    });
+    // Load the closet when the user signs in. This used to live in the effect
+    // above, so every modal open/close or resize re-downloaded the whole list
+    // and silently replaced what was on screen.
+    effect(() => {
+      if (authService.userIsLoggedIn()) {
+        garmentRep.getAllClots()
+          .then((data) => this.savedGarment.set(data))
+          .catch((err) => console.error("Could not load closet", err));
       }
     });
   }
@@ -206,24 +213,35 @@ export class ClothingService {
     }, {} = initialValue);
   });
 
-  async saveGarment(event: ClothingItem) {
-    this.clothAdded.set(true);
-    this.savedGarment.update((list) => [...list, { ...event }]);
-    const bucketPath = await this.garmentRep.insertClots(
-      event,
-      this.authService.currentUser()?.id,
-      this.compressedBlob,
-      this.imageName,
-    );
-    this.rememberBucketPath(event.id, bucketPath);
-  }
+  /** True while the single-photo save is in flight. */
+  savingGarment = signal<boolean>(false);
+  /** Shown under the save button when Supabase rejects the garment. */
+  saveError = signal<boolean>(false);
 
-  /** Keeps the storage path on the garment so it can be deleted later
-   *  even while its image is still a local `blob:` preview. */
-  private rememberBucketPath(id: string, bucketPath: string) {
-    this.savedGarment.update((list) =>
-      list.map((g) => (g.id === id ? { ...g, bucketPath } : g))
-    );
+  /**
+   * Only shows "saved" once Supabase has the image and the row. It used to
+   * show it first and add the card optimistically; when the upload failed the
+   * card vanished on the next reload of the list and nobody saw an error.
+   */
+  async saveGarment(event: ClothingItem) {
+    if (this.savingGarment()) return;
+    this.savingGarment.set(true);
+    this.saveError.set(false);
+    try {
+      const bucketPath = await this.garmentRep.insertClots(
+        event,
+        this.authService.currentUser()?.id,
+        this.compressedBlob,
+        this.imageName,
+      );
+      this.savedGarment.update((list) => [...list, { ...event, bucketPath }]);
+      this.clothAdded.set(true);
+    } catch (err) {
+      console.error("Could not save garment", err);
+      this.saveError.set(true);
+    } finally {
+      this.savingGarment.set(false);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -368,6 +386,7 @@ export class ClothingService {
   resetUploader() {
     this.aiAnswer.set({} as AiAnswer);
     this.clothAdded.set(false);
+    this.saveError.set(false);
     this.base64Image.set("");
     this.compressedBlob = null;
     this.imageName = "";
@@ -791,11 +810,13 @@ export class ClothingService {
           e.fileName,
         );
         this.savedGarment.update((list) => [...list, { ...e.item!, bucketPath }]);
-        this.patchEntry(e.key, { status: "saved" });
+        this.patchEntry(e.key, { status: "saved", errorKey: null });
       } catch (err) {
-        console.log(err);
+        console.error("Could not save garment", err);
+        // Keep the analysis: retrying a failed save must not spend another
+        // AI call. The entry stays "ready", flagged, so «Guardar» retries it.
         this.patchEntry(e.key, {
-          status: "error",
+          status: "ready",
           errorKey: "MODAL_UPLOAD.BATCH.ERROR_SAVE",
         });
       }
@@ -828,8 +849,17 @@ export class ClothingService {
     this.isLoading.set(true);
     if (file) {
       const reader = new FileReader();
-      const imageCompressed: Blob = await this.imageCompressor(file);
+      let imageCompressed: Blob;
+      try {
+        imageCompressed = await this.imageCompressor(file);
+      } catch (err) {
+        // e.g. HEIC on Windows: show the error screen instead of spinning forever.
+        console.error(err);
+        this.showUploadError("MODAL_UPLOAD.READ_ERROR");
+        return this.aiAnswer();
+      }
       reader.onload = async () => {
+       try {
         this.base64Image.set(reader.result as string);
         const { data, error } = await this.supabase.client.functions.invoke(
           "ai-caller",
@@ -860,13 +890,22 @@ export class ClothingService {
         } else {
           return this.aiAnswer();
         }
+       } catch (err) {
+        console.error(err);
+        this.showUploadError("MODAL_UPLOAD.ANALYSIS_ERROR");
+        return this.aiAnswer();
+       }
       };
-      reader.onerror = () => {
-        console.log("Something went wrong!");
-      };
+      reader.onerror = () => this.showUploadError("MODAL_UPLOAD.READ_ERROR");
       reader.readAsDataURL(imageCompressed);
     }
     return this.aiAnswer();
+  }
+
+  /** Reuses the "not a garment" screen to show why the photo failed. */
+  private showUploadError(key: string) {
+    this.isLoading.set(false);
+    this.aiAnswer.set({ isGarment: false, reason: this.translate.instant(key) } as AiAnswer);
   }
 
   async imageCompressor(file: File): Promise<Blob> {
@@ -901,8 +940,8 @@ export class ClothingService {
         );
       };
       image.onerror = () => {
-        reject;
-        console.log("Something went wrong!");
+        URL.revokeObjectURL(temporalUrl);
+        reject(new Error("This browser can't read the image"));
       };
       image.src = temporalUrl;
     });
