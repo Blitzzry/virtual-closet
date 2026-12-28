@@ -20,7 +20,12 @@
   </nav>
 
   <div class="review">
-    <img [src]="e.previewUrl" [alt]="'COMMON.GARMENT_IMAGE_ALT' | translate" class="review-img" width="240" height="320">
+    <div class="review-photo">
+      <img [src]="svc.photoUrl(e)" [alt]="'COMMON.GARMENT_IMAGE_ALT' | translate" class="review-img" width="240" height="320">
+      @if (e.status === 'ready') {
+      <app-cutout-control [photo]="e" (toggled)="svc.toggleOriginal(e.key)"></app-cutout-control>
+      }
+    </div>
 
     <div class="flex min-w-0 flex-col gap-4">
       <div class="flex flex-col gap-1">
@@ -162,7 +167,7 @@
     </p>
   </div>
 
-  @if (svc.batchPending() > 0) {
+  @if (svc.batchPending() > 0 && !svc.fastPlan()) {
   <p class="notice">
     <app-icon [name]="'stars'" [size]="'sm'"></app-icon>
     <span>{{ 'MODAL_UPLOAD.BATCH.RATE_NOTE' | translate }}</span>
@@ -235,7 +240,7 @@
 
 <ng-template #row let-e>
   <span class="thumb">
-    <img [src]="e.previewUrl" alt="" loading="lazy" width="56" height="72">
+    <img [src]="svc.photoUrl(e)" alt="" loading="lazy" width="56" height="72">
     @if (e.status === 'analyzing' || e.status === 'saving') {
     <span class="thumb-spinner" aria-hidden="true"></span>
     }

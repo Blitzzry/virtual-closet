@@ -3,6 +3,7 @@ import { UploadZone } from '../../molecules/upload-zone/upload-zone';
 import { StepperIndicator } from '../../atoms/stepper-indicator/stepper-indicator';
 import { ClothingItem, ClothingCategory, AiAnswer } from '../../../../core/models/interface';
 import { ColorDot } from '../../atoms/color-dot/color-dot';
+import { CutoutControl } from '../../atoms/cutout-control/cutout-control';
 import { Badge } from '../../atoms/badge/badge';
 import { SuggestedTags } from '../../atoms/suggested-tags/suggested-tags';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,7 @@ import { BatchUpload } from '../batch-upload/batch-upload';
 
 @Component({
   selector: 'app-upload-garment',
-  imports: [BatchUpload, UploadZone, StepperIndicator, Badge, ColorDot, SuggestedTags, Icon, FormsModule, TranslatePipe],
+  imports: [BatchUpload, UploadZone, StepperIndicator, Badge, ColorDot, CutoutControl, SuggestedTags, Icon, FormsModule, TranslatePipe],
   templateUrl: './upload-garment.html',
   styleUrl: './upload-garment.css',
 })
@@ -52,6 +53,12 @@ export class UploadGarment {
       case 'added': return 'completed';
       default: return 'zero';
     }
+  });
+
+  /** Garment without background, unless there is no cutout or the user prefers the original. */
+  photoUrl = computed(() => {
+    const { cutoutUrl, useOriginal } = this.clothingService.photo();
+    return cutoutUrl && !useOriginal ? cutoutUrl : this.clothingService.base64Image();
   });
 
   aiAnswerInfo = computed(() => {

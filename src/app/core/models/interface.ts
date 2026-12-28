@@ -58,7 +58,17 @@ export type BatchStatus =
   | 'saving'
   | 'saved';
 
-export interface BatchEntry {
+/** Background removal of one photo. */
+export interface Cutout {
+  /** 'none': no reliable cutout, the original photo is used. */
+  cutoutState: 'working' | 'done' | 'none';
+  cutout: Blob | null;
+  cutoutUrl: string | null;
+  /** The user prefers the photo with its background. */
+  useOriginal: boolean;
+}
+
+export interface BatchEntry extends Cutout {
   key: string;
   file: File;
   fileName: string;

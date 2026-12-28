@@ -106,6 +106,12 @@
     "DROP_HINT_BROWSE": "browse",
     "FORMATS": "JPG, PNG or HEIC · one garment per photo · up to 6 at once"
   },
+  "CUTOUT": {
+    "WORKING": "Removing background…",
+    "NONE": "We couldn't cleanly remove the background, so the original photo will be saved.",
+    "USE_ORIGINAL": "Use original photo",
+    "USE_CUTOUT": "Remove background"
+  },
   "MODAL_UPLOAD": {
     "UPLOAD_BUTTON": "Upload",
     "SCANNING": "Scanning garment",

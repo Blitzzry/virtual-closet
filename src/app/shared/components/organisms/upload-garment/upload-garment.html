@@ -49,7 +49,11 @@
   <div class="dialog-body">
     <h2 id="dialog-title" class="sr-only">{{ 'MODAL_UPLOAD.REVIEW' | translate }}</h2>
     <div class="review">
-      <img [src]="clothingService.base64Image()" [alt]="'COMMON.GARMENT_IMAGE_ALT' | translate" class="review-img" width="260" height="347">
+      <div class="review-photo">
+        <img [src]="photoUrl()" [alt]="'COMMON.GARMENT_IMAGE_ALT' | translate" class="review-img" width="260" height="347">
+        <app-cutout-control [photo]="clothingService.photo()" [disabled]="clothingService.savingGarment()"
+          (toggled)="clothingService.togglePhotoOriginal()"></app-cutout-control>
+      </div>
       <div class="flex min-w-0 flex-col gap-4">
         @if (editing) {
         <div class="field">

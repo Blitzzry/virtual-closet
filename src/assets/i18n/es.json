@@ -106,6 +106,12 @@
     "DROP_HINT_BROWSE": "buscar",
     "FORMATS": "JPG, PNG o HEIC · una prenda por foto · hasta 6 a la vez"
   },
+  "CUTOUT": {
+    "WORKING": "Quitando el fondo…",
+    "NONE": "No pudimos quitar bien el fondo: se guardará la foto original.",
+    "USE_ORIGINAL": "Usar foto original",
+    "USE_CUTOUT": "Quitar el fondo"
+  },
   "MODAL_UPLOAD": {
     "UPLOAD_BUTTON": "Subir",
     "SCANNING": "Analizando prenda",

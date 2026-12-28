@@ -5,11 +5,13 @@ import {
   BatchStatus,
   ClothingCategory,
   ClothingItem,
+  Cutout,
   OutfitMakerInterface,
   StylesList,
 } from "../models/interface";
 import { GarmentRepository } from "./garment-repository";
 import { AuthService } from "./auht.service";
+import { BackgroundRemovalService } from "./background-removal.service";
 import { debounceTime, fromEvent } from "rxjs";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { SupabaseService } from "./supabase.service";
@@ -24,6 +26,7 @@ export class ClothingService {
     private authService: AuthService,
     public supabase: SupabaseService,
     private translate: TranslateService,
+    private background: BackgroundRemovalService,
   ) {
     fromEvent(window, "resize")
       .pipe(
@@ -98,6 +101,8 @@ export class ClothingService {
 
   activeModal(modal: "uploader" | "OutfitMaker" | "preview" | "profile" | "bulkDelete" | null) {
     this.modalActive.set(modal);
+    // Get the background-removal model ready while the user picks photos.
+    if (modal === "uploader") this.background.warmUp();
   }
 
   toggleCategory(cat: ClothingCategory, counter: number) {
@@ -228,13 +233,17 @@ export class ClothingService {
     this.savingGarment.set(true);
     this.saveError.set(false);
     try {
+      if (this.photo().cutoutState === "working") await this.settle(this.photoCutout);
+      const { cutout, cutoutUrl, useOriginal } = this.photo();
+      const useCutout = cutout !== null && !useOriginal;
       const bucketPath = await this.garmentRep.insertClots(
         event,
         this.authService.currentUser()?.id,
-        this.compressedBlob,
+        useCutout ? cutout : this.compressedBlob,
         this.imageName,
       );
-      this.savedGarment.update((list) => [...list, { ...event, bucketPath }]);
+      const imageUrl = useCutout ? cutoutUrl! : event.imageUrl;
+      this.savedGarment.update((list) => [...list, { ...event, imageUrl, bucketPath }]);
       this.clothAdded.set(true);
     } catch (err) {
       console.error("Could not save garment", err);
@@ -242,6 +251,49 @@ export class ClothingService {
     } finally {
       this.savingGarment.set(false);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Background removal
+  //
+  // Runs on the device while the AI analyzes the original photo, so it never
+  // delays the analysis. If it fails or looks wrong, the original is kept.
+  // ---------------------------------------------------------------------------
+  /** How long "save" waits for a cutout before storing the original. */
+  private readonly CUTOUT_SAVE_WAIT = 20_000;
+  private readonly NO_CUTOUT: Cutout = {
+    cutoutState: "none", cutout: null, cutoutUrl: null, useOriginal: false,
+  };
+
+  /** Cutout of the photo in the one-by-one flow. */
+  photo = signal<Cutout>(this.NO_CUTOUT);
+  private photoCutout: Promise<void> = Promise.resolve();
+
+  private toCutout(blob: Blob | null): Partial<Cutout> {
+    return blob
+      ? { cutoutState: "done", cutout: blob, cutoutUrl: URL.createObjectURL(blob) }
+      : { cutoutState: "none" };
+  }
+
+  private startPhotoCutout(source: Blob) {
+    const started: Cutout = { ...this.NO_CUTOUT, cutoutState: "working" };
+    this.photo.set(started);
+    this.photoCutout = this.background.remove(source).then((blob) => {
+      // Ignore the result if the user already moved on to another photo.
+      if (this.photo() === started) this.photo.set({ ...started, ...this.toCutout(blob) });
+    });
+  }
+
+  togglePhotoOriginal() {
+    this.photo.update((p) => ({ ...p, useOriginal: !p.useOriginal }));
+  }
+
+  private settle(work: Promise<unknown> | undefined) {
+    let timer: ReturnType<typeof setTimeout>;
+    const limit = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, this.CUTOUT_SAVE_WAIT);
+    });
+    return Promise.race([work, limit]).finally(() => clearTimeout(timer));
   }
 
   // ---------------------------------------------------------------------------
@@ -389,6 +441,7 @@ export class ClothingService {
     this.saveError.set(false);
     this.base64Image.set("");
     this.compressedBlob = null;
+    this.photo.set(this.NO_CUTOUT);
     this.imageName = "";
     this.isLoading.set(false);
   }
@@ -446,28 +499,46 @@ export class ClothingService {
   // ---------------------------------------------------------------------------
   // Multi-photo upload
   //
-  // Groq free tier for the vision model (qwen/qwen3.8-27b): 30 RPM, 1K RPD,
-  // 8K TPM, 200K TPD. A measured call costs ~2.8K tokens (2.7K for image +
-  // prompt, the rest for the answer). Groq refills its token budget
-  // continuously, so the queue models it as a token bucket: the first photos go
-  // out at once and the next one waits only for the tokens it still needs
-  // (a few seconds up to ~20 s), never a whole minute. The per-photo cost is
-  // learned from the real `usage` Groq returns, and a 429 is honoured using
-  // the exact wait time Groq reports.
+  // Groq limits for the vision model (qwen/qwen3.8-27b), December 2026:
+  //   free       10 RPM ·  100 RPD ·   8K TPM · 200K TPD
+  //   Developer  1K RPM · 500K RPD · 250K TPM
+  // A measured call costs ~2.8K tokens (2.7K for image + prompt, the rest for
+  // the answer). Groq refills its token budget continuously, so the queue
+  // models it as a token bucket: every photo the budget allows goes out at
+  // once and the next one waits only for the tokens it still needs. On the
+  // paid plan all the photos are analyzed at the same time. The plan is not
+  // configured anywhere: it is learned from the limits Groq reports, and
+  // remembered so the next batch starts at full speed. The per-photo cost is
+  // learned from the real `usage`, and a 429 is honoured using the exact wait
+  // time Groq reports.
   // ---------------------------------------------------------------------------
   readonly BATCH_MAX = 6;
+  private readonly FREE_TOKENS_PER_MINUTE = 8000;
+  private readonly PLAN_KEY = "ai-tokens-per-minute";
   /** Free-tier default; replaced by the real limit Groq reports. */
-  private tokensPerMinute = 8000;
-  private readonly MIN_REQUEST_GAP = 2000; // 30 requests per minute
+  private tokensPerMinute = signal<number>(this.rememberedPlan());
+  /** Room for a whole batch at once: no pauses and no free-plan notice. */
+  fastPlan = computed(() => this.tokensPerMinute() >= 30_000);
+  private readonly FREE_REQUEST_GAP = 2000; // softens bursts on the free plan
   private readonly MAX_RATE_LIMIT_WAIT = 90_000;
   /** Tokens expected per photo, updated from real usage. */
   private tokensPerImage = 3000;
   /** Token bucket: tokens available at `bucketAt`. */
-  private bucketTokens = 8000;
+  private bucketTokens = this.tokensPerMinute();
   private bucketAt = Date.now();
   private lastRequestAt = 0;
   private batchRunning = false;
+  /** Photos being analyzed right now. */
+  private inFlight = new Set<string>();
   private ticker: ReturnType<typeof setInterval> | null = null;
+
+  private rememberedPlan(): number {
+    try {
+      return Number(localStorage.getItem(this.PLAN_KEY)) || this.FREE_TOKENS_PER_MINUTE;
+    } catch {
+      return this.FREE_TOKENS_PER_MINUTE;
+    }
+  }
 
   batch = signal<BatchEntry[]>([]);
   /** How many photos were left out because the batch was full. */
@@ -526,6 +597,8 @@ export class ClothingService {
       reason: null,
       errorKey: null,
       retryAt: null,
+      ...this.NO_CUTOUT,
+      cutoutState: "working",
     }));
     this.batch.update((list) => [...list, ...entries]);
     this.runBatch();
@@ -561,50 +634,124 @@ export class ClothingService {
     this.wakeups.get(key)?.();
   }
 
+  /** Compressed photo per entry, shared by the analysis and the cutout. */
+  private prepared = new Map<string, Promise<Blob>>();
+  /** Cutout in progress (or finished) per entry. */
+  private cutouts = new Map<string, Promise<Blob | null>>();
+
+  private prepare(e: BatchEntry): Promise<Blob> {
+    let blob = this.prepared.get(e.key);
+    if (!blob) {
+      blob = e.blob ? Promise.resolve(e.blob) : this.imageCompressor(e.file);
+      this.prepared.set(e.key, blob);
+      // Unreadable photo: let "analyze again" try from scratch.
+      blob.catch(() => this.prepared.delete(e.key));
+    }
+    return blob;
+  }
+
+  /** Cuts out a batch photo; also reattaches one restored with "undo". */
+  private async cutOutEntry(e: BatchEntry) {
+    let work = this.cutouts.get(e.key);
+    if (!work) {
+      work = this.prepare(e).then((blob) => this.background.remove(blob), () => null);
+      this.cutouts.set(e.key, work);
+    }
+    const blob = await work;
+    if (this.entry(e.key)?.cutoutState === "working") {
+      this.patchEntry(e.key, this.toCutout(blob));
+    }
+  }
+
+  /** The image that is shown and saved for a batch photo. */
+  photoUrl(e: BatchEntry): string {
+    return e.cutoutUrl && !e.useOriginal ? e.cutoutUrl : e.previewUrl;
+  }
+
+  toggleOriginal(key: string) {
+    const e = this.entry(key);
+    if (e?.status === "ready") this.patchEntry(key, { useOriginal: !e.useOriginal });
+  }
+
+  /** Forgets a photo; a saved one keeps the image shown in the closet. */
+  private release(e: BatchEntry) {
+    this.prepared.delete(e.key);
+    this.cutouts.delete(e.key);
+    const keep = e.status === "saved" ? this.photoUrl(e) : null;
+    for (const url of [e.previewUrl, e.cutoutUrl]) {
+      if (url && url !== keep) URL.revokeObjectURL(url);
+    }
+  }
+
+  /** Sends each queued photo as soon as the budget allows, without waiting
+      for the previous answers. */
   private async runBatch() {
+    for (const e of this.batch()) {
+      if (e.cutoutState === "working") this.cutOutEntry(e);
+    }
     if (this.batchRunning) return;
     this.batchRunning = true;
     this.ticker ??= setInterval(() => this.now.set(Date.now()), 1000);
     try {
       let next: BatchEntry | undefined;
       while ((next = this.batch().find((e) => e.status === "queued"))) {
-        await this.analyzeEntry(next.key);
+        const { key } = next;
+        if (!(await this.reserveBudget(key))) continue; // discarded while waiting
+        this.inFlight.add(key);
+        this.analyzeEntry(key).finally(() => {
+          this.inFlight.delete(key);
+          this.stopTicker();
+        });
       }
     } finally {
       this.batchRunning = false;
-      if (this.ticker) clearInterval(this.ticker);
-      this.ticker = null;
+      this.stopTicker();
     }
+  }
+
+  private stopTicker() {
+    if (!this.ticker || this.batchPending() > 0) return;
+    clearInterval(this.ticker);
+    this.ticker = null;
   }
 
   /** Refills the bucket for the time elapsed and returns the current level. */
   private refillBucket(): number {
     const t = Date.now();
-    const rate = this.tokensPerMinute / 60_000; // tokens per ms
+    const limit = this.tokensPerMinute();
     this.bucketTokens = Math.min(
-      this.tokensPerMinute,
-      this.bucketTokens + (t - this.bucketAt) * rate,
+      limit,
+      this.bucketTokens + (t - this.bucketAt) * (limit / 60_000),
     );
     this.bucketAt = t;
     return this.bucketTokens;
   }
 
-  /** Waits only as long as the bucket needs to refill for one more photo. */
-  private async waitForBudget(key: string): Promise<boolean> {
-    while (true) {
+  /**
+   * Waits only as long as the bucket needs to refill for one more photo, then
+   * takes those tokens and marks the photo as being analyzed.
+   */
+  private async reserveBudget(key: string): Promise<boolean> {
+    while (this.entry(key)) {
       const available = this.refillBucket();
-      const rate = this.tokensPerMinute / 60_000;
+      const rate = this.tokensPerMinute() / 60_000; // tokens per ms
+      const gap = this.fastPlan() ? 0 : this.FREE_REQUEST_GAP;
       const tokenWait = Math.max(0, (this.tokensPerImage - available) / rate);
-      const gapWait = Math.max(0, this.lastRequestAt + this.MIN_REQUEST_GAP - Date.now());
+      const gapWait = Math.max(0, this.lastRequestAt + gap - Date.now());
       const wait = Math.ceil(Math.max(tokenWait, gapWait));
-      if (wait <= 0) return true;
+      if (wait <= 0) {
+        this.lastRequestAt = Date.now();
+        this.chargeBucket(this.tokensPerImage);
+        this.patchEntry(key, { status: "analyzing", retryAt: null });
+        return true;
+      }
       // Only show "waiting" for pauses the user would notice.
       if (wait > 1500) {
         this.patchEntry(key, { status: "waiting", retryAt: Date.now() + wait });
       }
       await this.sleep(key, wait);
-      if (!this.entry(key)) return false; // discarded while waiting
     }
+    return false; // discarded while waiting
   }
 
   /**
@@ -614,10 +761,28 @@ export class ClothingService {
    */
   private syncRateLimit(rl: { limitTokens?: number | null; remainingTokens?: number | null } | undefined) {
     if (!rl) return;
-    if (rl.limitTokens && rl.limitTokens > 0) this.tokensPerMinute = rl.limitTokens;
+    const limit = rl.limitTokens;
+    if (limit && limit > 0 && limit !== this.tokensPerMinute()) {
+      const wasFast = this.fastPlan();
+      this.tokensPerMinute.set(limit);
+      try {
+        localStorage.setItem(this.PLAN_KEY, String(limit));
+      } catch { /* storage blocked: it is learned again next time */ }
+      // Photos paused with the free-plan pace can go out right now.
+      if (!wasFast && this.fastPlan()) this.wakeQueue();
+    }
     if (typeof rl.remainingTokens === "number" && rl.remainingTokens >= 0) {
-      this.bucketTokens = Math.min(rl.remainingTokens, this.tokensPerMinute);
+      // Groq may not have counted the other photos still in flight.
+      const others = Math.max(0, this.inFlight.size - 1) * this.tokensPerImage;
+      this.bucketTokens = Math.min(rl.remainingTokens, this.tokensPerMinute()) - others;
       this.bucketAt = Date.now();
+    }
+  }
+
+  /** Wakes the photo waiting for budget, not the ones honouring a 429. */
+  private wakeQueue() {
+    for (const key of [...this.wakeups.keys()]) {
+      if (!this.inFlight.has(key)) this.wake(key);
     }
   }
 
@@ -650,20 +815,18 @@ export class ClothingService {
 
   private async analyzeEntry(key: string) {
     for (let attempt = 0; attempt < 3; attempt++) {
-      if (!(await this.waitForBudget(key))) return;
+      // The queue already reserved the budget of the first attempt.
+      if (attempt > 0 && !(await this.reserveBudget(key))) return;
       const current = this.entry(key);
       if (!current) return;
-      this.patchEntry(key, { status: "analyzing", retryAt: null });
       try {
-        let blob = current.blob;
-        if (!blob) {
-          blob = await this.imageCompressor(current.file);
+        const blob = await this.prepare(current);
+        if (!current.blob && this.entry(key)) {
           URL.revokeObjectURL(current.previewUrl);
           this.patchEntry(key, { blob, previewUrl: URL.createObjectURL(blob) });
         }
         const dataUrl = await this.blobToDataUrl(blob);
-        this.lastRequestAt = Date.now();
-        this.chargeBucket(this.tokensPerImage);
+        const reserved = this.tokensPerImage;
         const { data, error } = await this.supabase.client.functions.invoke(
           "ai-caller",
           {
@@ -679,7 +842,7 @@ export class ClothingService {
         const usage = data?.aiAnswer?.usage?.total_tokens;
         if (typeof usage === "number" && usage > 0) {
           // Settle the estimate against the real cost and learn from it.
-          this.chargeBucket(usage - this.tokensPerImage);
+          this.chargeBucket(usage - reserved);
           this.tokensPerImage = Math.round(this.tokensPerImage * 0.5 + usage * 0.5);
         }
         this.syncRateLimit(data?.rateLimit);
@@ -772,16 +935,18 @@ export class ClothingService {
     this.undoTimer = null;
     this.lastDiscarded.set(null);
     // A photo pulled out mid-analysis goes back to the queue.
+    // unless its analysis is still running, which will finish on its own.
     const unfinished = ["queued", "waiting", "analyzing"].includes(last.entry.status);
+    const running = this.inFlight.has(last.entry.key);
     const entry: BatchEntry = unfinished
-      ? { ...last.entry, status: "queued", retryAt: null }
+      ? { ...last.entry, status: running ? "analyzing" : "queued", retryAt: null }
       : last.entry;
     this.batch.update((list) => {
       const next = [...list];
       next.splice(Math.min(last.index, next.length), 0, entry);
       return next;
     });
-    if (unfinished) this.runBatch();
+    this.runBatch();
   }
 
   /** The undo window closed: free the preview image. */
@@ -789,7 +954,7 @@ export class ClothingService {
     if (this.undoTimer) clearTimeout(this.undoTimer);
     this.undoTimer = null;
     const last = this.lastDiscarded();
-    if (last && last.entry.status !== "saved") URL.revokeObjectURL(last.entry.previewUrl);
+    if (last) this.release(last.entry);
     this.lastDiscarded.set(null);
   }
 
@@ -803,13 +968,24 @@ export class ClothingService {
     for (const e of ready) {
       this.patchEntry(e.key, { status: "saving" });
       try {
+        if (this.entry(e.key)?.cutoutState === "working") {
+          await this.settle(this.cutouts.get(e.key));
+          // Past the wait the original is stored; a late cutout must not
+          // replace the image on screen.
+          if (this.entry(e.key)?.cutoutState === "working") {
+            this.patchEntry(e.key, { cutoutState: "none" });
+          }
+        }
+        const photo = this.entry(e.key) ?? e;
+        const useCutout = photo.cutout !== null && !photo.useOriginal;
         const bucketPath = await this.garmentRep.insertClots(
           e.item!,
           this.authService.currentUser()?.id,
-          e.blob,
+          useCutout ? photo.cutout : photo.blob,
           e.fileName,
         );
-        this.savedGarment.update((list) => [...list, { ...e.item!, bucketPath }]);
+        const imageUrl = this.photoUrl(photo);
+        this.savedGarment.update((list) => [...list, { ...e.item!, imageUrl, bucketPath }]);
         this.patchEntry(e.key, { status: "saved", errorKey: null });
       } catch (err) {
         console.error("Could not save garment", err);
@@ -826,9 +1002,7 @@ export class ClothingService {
   /** Clears the batch. Saved garments keep their preview URL (shown in the closet). */
   resetBatch() {
     this.finalizeDiscard();
-    for (const e of this.batch()) {
-      if (e.status !== "saved") URL.revokeObjectURL(e.previewUrl);
-    }
+    for (const e of this.batch()) this.release(e);
     this.batch.set([]);
     this.batchSkipped.set(0);
     for (const wake of [...this.wakeups.values()]) wake();
@@ -858,6 +1032,7 @@ export class ClothingService {
         this.showUploadError("MODAL_UPLOAD.READ_ERROR");
         return this.aiAnswer();
       }
+      this.startPhotoCutout(imageCompressed);
       reader.onload = async () => {
        try {
         this.base64Image.set(reader.result as string);
@@ -869,6 +1044,7 @@ export class ClothingService {
             } },
         );
         if (error) throw error;
+        this.syncRateLimit(data?.rateLimit);
         if (data || error) {
           this.isLoading.set(false);
         }
@@ -924,7 +1100,13 @@ export class ClothingService {
         let canvas = document.createElement("canvas");
         canvas.width = image.width;
         canvas.height = image.height;
-        canvas.getContext("2d")?.drawImage(
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          // JPEG has no transparency: without this, cut-out PNGs turn black.
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx?.drawImage(
           image,
           0,
           0,

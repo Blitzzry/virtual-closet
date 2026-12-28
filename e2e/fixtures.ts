@@ -114,6 +114,10 @@ export class MockBackend {
   /** Answers for successive ai-caller calls; the last one repeats. */
   aiReplies: AiReply[] = [garmentReply('Prenda nueva')];
   aiCalls = 0;
+  /** How long each analysis takes, and the most that ran at the same time. */
+  aiDelay = 0;
+  aiMaxParallel = 0;
+  private aiRunning = 0;
   /** Methods on the garment table that should fail with 500 (e.g. 'PATCH'). */
   failMethods = new Set<string>();
   /** Makes every image upload fail, like a dropped connection. */
@@ -126,6 +130,9 @@ export class MockBackend {
   async install(page: Page) {
     // Offline-friendly: skip web fonts.
     await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    // No real model download: without it the app keeps the original photo.
+    // Tests about the cutout use `fakeCutouts` instead.
+    await page.route(/huggingface\.co/, (r) => r.abort());
     await page.route((url) => url.hostname.endsWith('.supabase.co'), (route) => this.handle(route));
   }
 
@@ -205,6 +212,9 @@ export class MockBackend {
     if (p === '/functions/v1/ai-caller') {
       const reply = this.aiReplies[Math.min(this.aiCalls, this.aiReplies.length - 1)];
       this.aiCalls++;
+      this.aiMaxParallel = Math.max(this.aiMaxParallel, ++this.aiRunning);
+      await new Promise((r) => setTimeout(r, this.aiDelay));
+      this.aiRunning--;
       return json(route, reply);
     }
 
@@ -267,6 +277,22 @@ async function signIn(page: Page) {
     },
     [`sb-${PROJECT_REF}-auth-token`, JSON.stringify(session)] as const,
   );
+}
+
+/** Replaces the background-removal worker: every photo gets a cutout after `ms`. */
+export async function fakeCutouts(page: Page, ms = 0) {
+  await page.addInitScript((delay) => {
+    class FakeWorker {
+      onmessage: ((e: { data: unknown }) => void) | null = null;
+      postMessage(m: { type: string; id: number; blob: Blob }) {
+        if (m.type !== 'remove') return;
+        const blob = new Blob([m.blob], { type: 'image/webp' });
+        setTimeout(() => this.onmessage?.({ data: { id: m.id, blob } }), delay);
+      }
+      terminate() {}
+    }
+    Object.assign(window, { Worker: FakeWorker });
+  }, ms);
 }
 
 export const test = base.extend<{ backend: MockBackend }>({
