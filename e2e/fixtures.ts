@@ -1,6 +1,7 @@
 import { test as base, expect, type Page, type Route } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
 
 /**
  * In-memory stand-in for Supabase (auth, REST, storage, edge functions) and
@@ -80,6 +81,20 @@ export function garmentReply(name: string, category: GarmentRow['category'] = 't
       choices: [{ message: { content: JSON.stringify({ isGarment: true, item, reason: null }) } }],
     },
     // A generous limit so the queue never pauses unless a test asks for it.
+    rateLimit: { status: 200, limitTokens: 1_000_000, remainingTokens: 1_000_000 },
+  };
+}
+
+/** Groq answer for a photo with several garments, each with its box (0-1000). */
+export function garmentsReply(garments: { name: string; category: GarmentRow['category']; box?: number[] }[]): AiReply {
+  const items = garments.map(({ name, category, box }) => ({
+    bbox_2d: box, name, category, colors: ['#F5F0E8'], tags: ['casual'], brand: 'Zara', material: 'Algodón', notes: '',
+  }));
+  return {
+    aiAnswer: {
+      usage: { total_tokens: 3200 },
+      choices: [{ message: { content: JSON.stringify({ isGarment: true, items, item: items[0], reason: null }) } }],
+    },
     rateLimit: { status: 200, limitTokens: 1_000_000, remainingTokens: 1_000_000 },
   };
 }
@@ -319,4 +334,39 @@ export function photoFiles(count: number, names: string[] = []) {
     mimeType: 'image/png',
     buffer: PNG,
   }));
+}
+
+/**
+ * 300×400 photo with a red "hoodie" on top and blue "jeans" below, on white.
+ * The AI gets it centered in a 400×400 square, so its boxes are
+ * hoodie [200, 50, 800, 450] and jeans [350, 500, 650, 950].
+ */
+export function hoodieAndJeansPhoto(name = 'buzo-y-jean.png') {
+  const [w, h] = [300, 400];
+  const raw = Buffer.alloc((w * 3 + 1) * h, 255);
+  for (let y = 0; y < h; y++) {
+    raw[y * (w * 3 + 1)] = 0; // PNG row filter: none
+    for (let x = 0; x < w; x++) {
+      const hoodie = x >= 30 && x < 270 && y >= 20 && y < 180;
+      const jeans = x >= 90 && x < 210 && y >= 200 && y < 380;
+      if (hoodie || jeans) raw.set(hoodie ? [200, 30, 30] : [30, 30, 200], y * (w * 3 + 1) + 1 + x * 3);
+    }
+  }
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(w, 0);
+  head.writeUInt32BE(h, 4);
+  head.set([8, 2, 0, 0, 0], 8); // 8-bit RGB
+  const buffer = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
+  ]);
+  return { name, mimeType: 'image/png', buffer };
 }

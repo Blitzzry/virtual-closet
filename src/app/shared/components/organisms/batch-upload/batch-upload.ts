@@ -50,7 +50,9 @@ export class BatchUpload {
 
   entries = this.svc.batch;
   counts = this.svc.batchCounts;
-  total = computed(() => this.entries().length);
+  /** Photos, not garments: one photo can be split into several entries. */
+  total = this.svc.batchPhotos;
+  hasSplit = computed(() => this.entries().some((e) => e.split && e.status === 'ready'));
   analyzed = computed(() => this.total() - this.svc.batchPending());
   saving = computed(() => this.counts().saving > 0);
   allSaved = computed(() => {

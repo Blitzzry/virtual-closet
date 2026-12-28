@@ -12,5 +12,7 @@ import { Cutout } from '../../../../core/models/interface';
 export class CutoutControl {
   photo = input.required<Cutout>();
   disabled = input(false);
+  /** Separated garment: "original photo" would be confused with the whole one. */
+  split = input(false);
   toggled = output<void>();
 }

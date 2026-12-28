@@ -21,9 +21,14 @@
 
   <div class="review">
     <div class="review-photo">
-      <img [src]="svc.photoUrl(e)" [alt]="'COMMON.GARMENT_IMAGE_ALT' | translate" class="review-img" width="240" height="320">
+      <img [src]="svc.photoUrl(e)" [alt]="'COMMON.GARMENT_IMAGE_ALT' | translate" class="review-img" [class.is-whole]="e.split && !e.cropped" width="240" height="320">
       @if (e.status === 'ready') {
-      <app-cutout-control [photo]="e" (toggled)="svc.toggleOriginal(e.key)"></app-cutout-control>
+      <app-cutout-control [photo]="e" [split]="e.split" (toggled)="svc.toggleOriginal(e.key)"></app-cutout-control>
+      @if (e.otherBlob) {
+      <button type="button" class="btn btn-ghost" (click)="svc.toggleCrop(e.key)">
+        {{ (e.cropped ? 'MODAL_UPLOAD.BATCH.USE_WHOLE' : 'MODAL_UPLOAD.BATCH.USE_CROP') | translate }}
+      </button>
+      }
       }
     </div>
 
@@ -31,6 +36,9 @@
       <div class="flex flex-col gap-1">
         <span class="status-chip self-start" [attr.data-status]="chipStatus(e)">{{ statusLabel(e) | translate }}</span>
         <h2 id="dialog-title" class="review-name" tabindex="-1">{{ e.item?.name || e.fileName }}</h2>
+        @if (e.split) {
+        <p class="split-note">{{ 'MODAL_UPLOAD.BATCH.SPLIT_FROM' | translate: { name: e.fileName } }}</p>
+        }
         @if (duplicates().has(e.key)) {
         <p class="dup-note">{{ 'MODAL_UPLOAD.BATCH.DUPLICATE_HINT' | translate }}</p>
         }
@@ -173,6 +181,12 @@
     <span>{{ 'MODAL_UPLOAD.BATCH.RATE_NOTE' | translate }}</span>
   </p>
   }
+  @if (hasSplit()) {
+  <p class="notice" role="status">
+    <app-icon [name]="'stars'" [size]="'sm'"></app-icon>
+    <span>{{ 'MODAL_UPLOAD.BATCH.SPLIT_NOTICE' | translate }}</span>
+  </p>
+  }
   @if (svc.batchSkipped() > 0) {
   <p class="notice" role="status">
     {{ 'MODAL_UPLOAD.BATCH.SKIPPED' | translate: { count: svc.batchSkipped(), max: svc.BATCH_MAX } }}
@@ -271,6 +285,9 @@
     <span class="row-reason">{{ e.reason }}</span>
     } @else if (e.status === 'error') {
     <span class="row-reason">{{ (e.errorKey || 'MODAL_UPLOAD.BATCH.ERROR_ANALYSIS') | translate }}</span>
+    }
+    @if (e.split) {
+    <span class="split-note">{{ 'MODAL_UPLOAD.BATCH.SPLIT_FROM' | translate: { name: e.fileName } }}</span>
     }
     @if (duplicates().has(e.key)) {
     <span class="row-dup">{{ 'MODAL_UPLOAD.BATCH.DUPLICATE' | translate }}</span>

@@ -1,11 +1,11 @@
 <p class="cutout-status" role="status">
   @switch (photo().cutoutState) {
   @case ('working') { {{ 'CUTOUT.WORKING' | translate }} }
-  @case ('none') { {{ 'CUTOUT.NONE' | translate }} }
+  @case ('none') { {{ (split() ? 'CUTOUT.NONE_SPLIT' : 'CUTOUT.NONE') | translate }} }
   }
 </p>
 @if (photo().cutoutState === 'done') {
 <button type="button" class="btn btn-ghost" [disabled]="disabled()" (click)="toggled.emit()">
-  {{ (photo().useOriginal ? 'CUTOUT.USE_CUTOUT' : 'CUTOUT.USE_ORIGINAL') | translate }}
+  {{ (photo().useOriginal ? 'CUTOUT.USE_CUTOUT' : split() ? 'CUTOUT.KEEP_BACKGROUND' : 'CUTOUT.USE_ORIGINAL') | translate }}
 </button>
 }

@@ -9,6 +9,7 @@ import {
   OutfitMakerInterface,
   StylesList,
 } from "../models/interface";
+import { cropGarments, DetectedGarment, garmentsIn, toSquareDataUrl } from "../utils/garment-split";
 import { GarmentRepository } from "./garment-repository";
 import { AuthService } from "./auht.service";
 import { BackgroundRemovalService } from "./background-removal.service";
@@ -275,10 +276,22 @@ export class ClothingService {
       : { cutoutState: "none" };
   }
 
+  /** Results per image: the same one is never processed twice. */
+  private removed = new WeakMap<Blob, Promise<Blob | null>>();
+
+  private removeBackground(source: Blob): Promise<Blob | null> {
+    let work = this.removed.get(source);
+    if (!work) {
+      work = this.background.remove(source);
+      this.removed.set(source, work);
+    }
+    return work;
+  }
+
   private startPhotoCutout(source: Blob) {
     const started: Cutout = { ...this.NO_CUTOUT, cutoutState: "working" };
     this.photo.set(started);
-    this.photoCutout = this.background.remove(source).then((blob) => {
+    this.photoCutout = this.removeBackground(source).then((blob) => {
       // Ignore the result if the user already moved on to another photo.
       if (this.photo() === started) this.photo.set({ ...started, ...this.toCutout(blob) });
     });
@@ -555,6 +568,9 @@ export class ClothingService {
     return counts;
   });
 
+  /** Photos in the batch; one photo can hold several garments. */
+  batchPhotos = computed(() => new Set(this.batch().map((e) => e.photoKey)).size);
+
   /** Entries still going through the AI. */
   batchPending = computed(() => {
     const c = this.batchCounts();
@@ -583,15 +599,26 @@ export class ClothingService {
       await this.processFile(images[0]);
       return;
     }
-    const room = Math.max(0, this.BATCH_MAX - this.batch().length);
+    const room = Math.max(0, this.BATCH_MAX - this.batchPhotos());
     const accepted = images.slice(0, room);
     this.batchSkipped.set(images.length - accepted.length);
-    const entries: BatchEntry[] = accepted.map((file) => ({
-      key: crypto.randomUUID(),
+    const entries = accepted.map((file) => this.newEntry(file));
+    this.batch.update((list) => [...list, ...entries]);
+    this.runBatch();
+  }
+
+  private newEntry(file: File): BatchEntry {
+    const key = crypto.randomUUID();
+    return {
+      key,
+      photoKey: key,
       file,
       fileName: file.name,
       previewUrl: URL.createObjectURL(file),
       blob: null,
+      split: false,
+      cropped: false,
+      otherBlob: null,
       status: "queued",
       item: null,
       reason: null,
@@ -599,9 +626,61 @@ export class ClothingService {
       retryAt: null,
       ...this.NO_CUTOUT,
       cutoutState: "working",
-    }));
-    this.batch.update((list) => [...list, ...entries]);
-    this.runBatch();
+    };
+  }
+
+  /**
+   * One ready entry per garment found in a photo, each with its own crop and
+   * background removal. They get new keys so the cutout of the whole photo,
+   * maybe still in progress, never lands on one of them.
+   */
+  private async splitPhoto(photo: BatchEntry, whole: Blob, found: DetectedGarment[]): Promise<BatchEntry[]> {
+    // Cut from the original file: it is sharper than the compressed copy.
+    const crops = await cropGarments(photo.file, found.map((g) => g.box))
+      .catch((err) => {
+        console.error("Could not crop garments", err);
+        return found.map(() => null);
+      });
+    return found.map(({ item }, i) => {
+      const crop = crops[i];
+      const blob = crop ?? whole;
+      const previewUrl = URL.createObjectURL(blob);
+      return {
+        ...photo,
+        ...this.NO_CUTOUT,
+        cutoutState: "working",
+        key: crypto.randomUUID(),
+        previewUrl,
+        blob,
+        split: true,
+        cropped: crop !== null,
+        otherBlob: crop ? whole : null,
+        status: "ready",
+        item: this.newItem(item, previewUrl),
+        retryAt: null,
+      };
+    });
+  }
+
+  private newItem(item: ClothingItem, imageUrl: string): ClothingItem {
+    return { ...item, id: crypto.randomUUID(), imageUrl, isFavorite: false, isDirty: false };
+  }
+
+  /** Switches a separated garment between its crop and the whole photo. */
+  toggleCrop(key: string) {
+    const e = this.entry(key);
+    if (!e?.otherBlob || e.status !== "ready") return;
+    this.release(e);
+    this.patchEntry(key, {
+      blob: e.otherBlob,
+      otherBlob: e.blob,
+      cropped: !e.cropped,
+      previewUrl: URL.createObjectURL(e.otherBlob),
+      cutoutState: "working",
+      cutout: null,
+      cutoutUrl: null,
+    });
+    this.cutOutEntry(this.entry(key)!);
   }
 
   private patchEntry(key: string, patch: Partial<BatchEntry>) {
@@ -654,11 +733,12 @@ export class ClothingService {
   private async cutOutEntry(e: BatchEntry) {
     let work = this.cutouts.get(e.key);
     if (!work) {
-      work = this.prepare(e).then((blob) => this.background.remove(blob), () => null);
+      work = this.prepare(e).then((blob) => this.removeBackground(blob), () => null);
       this.cutouts.set(e.key, work);
     }
     const blob = await work;
-    if (this.entry(e.key)?.cutoutState === "working") {
+    // toggleCrop() may have started another one meanwhile.
+    if (this.cutouts.get(e.key) === work && this.entry(e.key)?.cutoutState === "working") {
       this.patchEntry(e.key, this.toCutout(blob));
     }
   }
@@ -804,15 +884,6 @@ export class ClothingService {
     return total > 0 ? Math.ceil(total) : null;
   }
 
-  private blobToDataUrl(blob: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(blob);
-    });
-  }
-
   private async analyzeEntry(key: string) {
     for (let attempt = 0; attempt < 3; attempt++) {
       // The queue already reserved the budget of the first attempt.
@@ -825,7 +896,7 @@ export class ClothingService {
           URL.revokeObjectURL(current.previewUrl);
           this.patchEntry(key, { blob, previewUrl: URL.createObjectURL(blob) });
         }
-        const dataUrl = await this.blobToDataUrl(blob);
+        const dataUrl = await toSquareDataUrl(blob);
         const reserved = this.tokensPerImage;
         const { data, error } = await this.supabase.client.functions.invoke(
           "ai-caller",
@@ -875,17 +946,22 @@ export class ClothingService {
         const answer: AiAnswer = JSON.parse(
           data.aiAnswer.choices[0].message.content,
         );
-        const fresh = this.entry(key);
-        if (answer.isGarment && answer.item) {
+        const found = garmentsIn(answer);
+        const photo = this.entry(key)!;
+        if (found.length > 1) {
+          const parts = await this.splitPhoto(photo, blob, found);
+          if (!this.entry(key)) {
+            // Discarded while cropping.
+            parts.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+            return;
+          }
+          this.batch.update((list) => list.flatMap((e) => (e.key === key ? parts : [e])));
+          this.release(photo);
+          parts.forEach((p) => this.cutOutEntry(p));
+        } else if (found.length === 1) {
           this.patchEntry(key, {
             status: "ready",
-            item: {
-              ...answer.item,
-              id: crypto.randomUUID(),
-              imageUrl: fresh?.previewUrl ?? URL.createObjectURL(blob),
-              isFavorite: false,
-              isDirty: false,
-            },
+            item: this.newItem(found[0].item, photo.previewUrl),
           });
         } else {
           this.patchEntry(key, { status: "rejected", reason: answer.reason });
@@ -1039,27 +1115,33 @@ export class ClothingService {
         const { data, error } = await this.supabase.client.functions.invoke(
           "ai-caller",
           { body: {
-             image: this.base64Image().split("base64")[1],
+             image: (await toSquareDataUrl(imageCompressed)).split("base64")[1],
              language: this.translate.currentLang(),
             } },
         );
         if (error) throw error;
         this.syncRateLimit(data?.rateLimit);
-        if (data || error) {
-          this.isLoading.set(false);
+        const answer: AiAnswer = JSON.parse(data.aiAnswer.choices[0].message.content);
+        const found = garmentsIn(answer);
+        if (found.length > 1) {
+          // Several garments in one photo: review them on the batch screen.
+          const photo = this.newEntry(file);
+          const parts = await this.splitPhoto(photo, imageCompressed, found);
+          URL.revokeObjectURL(photo.previewUrl);
+          this.batch.update((list) => [...list, ...parts]);
+          parts.forEach((p) => this.cutOutEntry(p));
+          this.resetUploader();
+          return this.aiAnswer();
         }
-        this.aiAnswer.set(JSON.parse(data.aiAnswer.choices[0].message.content));
+        this.isLoading.set(false);
+        this.aiAnswer.set({
+          isGarment: found.length === 1,
+          item: found.length === 1
+            ? this.newItem(found[0].item, URL.createObjectURL(imageCompressed))
+            : null,
+          reason: answer.reason ?? this.translate.instant("MODAL_UPLOAD.ANALYSIS_ERROR"),
+        });
         if (this.aiAnswer().isGarment) {
-          this.aiAnswer.update((ele) => ({
-            ...ele,
-            item: {
-              ...ele.item!,
-              id: crypto.randomUUID(),
-              imageUrl: URL.createObjectURL(imageCompressed),
-              isFavorite: false,
-              isDirty: false,
-            },
-          }));
           this.compressedBlob = imageCompressed;
           this.imageName = file.name;
           return this.aiAnswer().item;

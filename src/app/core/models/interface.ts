@@ -18,9 +18,14 @@ export interface ClothingItem {
   bucketPath?: string;
 }
 
+/** A garment as the AI describes it, with its place in the photo. */
+export type AiItem = ClothingItem & { bbox_2d?: unknown };
+
 export interface AiAnswer {
   "isGarment": boolean,
-  "item": ClothingItem | null,
+  /** One entry per garment in the photo. */
+  "items"?: AiItem[],
+  "item": AiItem | null,
   "reason": string | null,
 }
 
@@ -70,10 +75,19 @@ export interface Cutout {
 
 export interface BatchEntry extends Cutout {
   key: string;
+  /** Shared by every garment that came out of the same photo. */
+  photoKey: string;
   file: File;
   fileName: string;
   previewUrl: string;
+  /** The image that will be saved. */
   blob: Blob | null;
+  /** This garment shared its photo with others. */
+  split: boolean;
+  /** `blob` is this garment's crop, not the whole photo. */
+  cropped: boolean;
+  /** The other version (whole photo or crop), to switch between them. */
+  otherBlob: Blob | null;
   status: BatchStatus;
   item: ClothingItem | null;
   /** AI explanation when the photo is not a garment. */

@@ -36,8 +36,8 @@ test.describe('Multi-photo upload', () => {
     await expect(shirt.locator('.status-chip')).toHaveText('Lista');
     await expect(shirt.locator('app-badge')).toHaveText('Superiores');
     await expect(shirt.locator('.row-brand')).toHaveText('Zara');
-    await expect(row(page, 'foto-2.png').locator('.status-chip')).toHaveText('No es prenda');
-    await expect(row(page, 'foto-2.png')).toContainText('taza de café');
+    // Photos 2 and 3 go out together, so either one can get this answer.
+    await expect(row(page, 'taza de café').locator('.status-chip')).toHaveText('No es prenda');
 
     // Each photo is one ai-caller call, in the user's language.
     const calls = backend.find('POST', '/functions/v1/ai-caller');
