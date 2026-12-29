@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import * as ort from 'onnxruntime-web/webgpu';
+import type * as Ort from 'onnxruntime-web/webgpu';
 
 /**
  * Removes the background of a photo inside the browser, off the main thread.
@@ -8,6 +8,9 @@ import * as ort from 'onnxruntime-web/webgpu';
  * Both models are Apache-2.0 and pinned to a commit:
  * - ISNet (88 MB) needs WebGPU: ~0.2 s per photo.
  * - U²-Netp (4.6 MB) runs on any CPU: ~1.6 s per photo, rougher edges.
+ *
+ * iPhone and iPad always use the light setup: the CPU-only runtime with U²-Netp.
+ * The WebGPU runtime peaks above 1 GB in WebKit, and iOS kills the page for it.
  */
 interface Model {
   url: string;
@@ -37,23 +40,34 @@ const CACHE = 'background-removal-v1';
 const FRAME_RATIO = 3 / 4;
 const FRAME_MARGIN = 0.06;
 
-export type CutoutRequest = { type: 'warmup'; wasmUrl: string } | { type: 'remove'; id: number; blob: Blob };
+export type CutoutRequest =
+  | { type: 'warmup'; wasmUrl: string; light: boolean }
+  | { type: 'remove'; id: number; blob: Blob };
 export interface CutoutResponse {
   id: number;
   /** null: the cutout is not reliable, keep the original photo. */
   blob: Blob | null;
 }
 
-type Session = ort.InferenceSession;
+type Session = Ort.InferenceSession;
+let runtime: Promise<typeof Ort>;
+let light = false;
 const sessions = new Map<Model, Promise<Session>>();
 let gpuFailed = false;
+
+async function loadRuntime(wasmUrl: string): Promise<typeof Ort> {
+  const ort = light ? await import('onnxruntime-web/wasm') : await import('onnxruntime-web/webgpu');
+  ort.env.wasm.wasmPaths = { wasm: wasmUrl };
+  ort.env.wasm.numThreads = 1; // threads need cross-origin isolation headers
+  return ort;
+}
 
 async function canUseIsnet(): Promise<boolean> {
   const nav = navigator as unknown as {
     connection?: { saveData?: boolean };
     gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> };
   };
-  if (gpuFailed || nav.connection?.saveData) return false;
+  if (light || gpuFailed || nav.connection?.saveData) return false;
   const adapter = await nav.gpu?.requestAdapter().catch(() => null);
   return adapter?.features.has('shader-f16') ?? false;
 }
@@ -73,7 +87,7 @@ async function fetchModel(url: string): Promise<ArrayBuffer> {
 function load(model: Model): Promise<Session> {
   let session = sessions.get(model);
   if (!session) {
-    session = fetchModel(model.url).then((data) =>
+    session = Promise.all([runtime, fetchModel(model.url)]).then(([ort, data]) =>
       ort.InferenceSession.create(data, { executionProviders: [model.provider], logSeverityLevel: 3 }),
     );
     sessions.set(model, session);
@@ -86,6 +100,7 @@ function load(model: Model): Promise<Session> {
 /** Foreground probability per pixel, `size × size`. */
 async function predict(model: Model, image: ImageBitmap): Promise<Float32Array> {
   const session = await load(model);
+  const ort = await runtime;
   const { size, mean, std } = model;
   const ctx = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(image, 0, 0, size, size);
@@ -187,8 +202,8 @@ let queue: Promise<unknown> = Promise.resolve();
 
 addEventListener('message', ({ data }: MessageEvent<CutoutRequest>) => {
   if (data.type === 'warmup') {
-    ort.env.wasm.wasmPaths = { wasm: data.wasmUrl };
-    ort.env.wasm.numThreads = 1; // threads need cross-origin isolation headers
+    light = data.light;
+    runtime = loadRuntime(data.wasmUrl);
     canUseIsnet()
       .then((gpu) => load(gpu ? ISNET : U2NETP))
       .catch((err) => console.warn('Background removal: model not available', err));
