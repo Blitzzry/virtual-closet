@@ -76,6 +76,43 @@ test.describe('Background removal', () => {
   });
 });
 
+test.describe('Background removal runtime per device', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1';
+  const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15';
+  const LIGHT = { light: true, wasm: 'ort-wasm-simd-threaded.wasm' };
+  const FULL = { light: false, wasm: 'ort-wasm-simd-threaded.asyncify.wasm' };
+
+  for (const { device, userAgent, touch, expected } of [
+    { device: 'iPhone', userAgent: IPHONE, touch: 5, expected: LIGHT },
+    { device: 'iPad', userAgent: MAC, touch: 5, expected: LIGHT },
+    { device: 'Mac', userAgent: MAC, touch: 0, expected: FULL },
+  ]) {
+    test(`${device} gets the ${expected.light ? 'light' : 'full'} runtime`, async ({ page, backend: _ }) => {
+      await page.addInitScript(({ userAgent, touch }) => {
+        Object.defineProperty(navigator, 'userAgent', { value: userAgent });
+        Object.defineProperty(navigator, 'maxTouchPoints', { value: touch });
+        class RecordingWorker {
+          postMessage(m: { type: string }) {
+            if (m.type === 'warmup') Object.assign(window, { warmup: m });
+          }
+          terminate() {}
+        }
+        Object.assign(window, { Worker: RecordingWorker });
+      }, { userAgent, touch });
+      await openCloset(page);
+      await page.getByRole('button', { name: 'Subir prenda' }).filter({ visible: true }).first().click();
+
+      const warmup = () => page.evaluate(() => (window as unknown as { warmup?: { light: boolean; wasmUrl: string } }).warmup);
+      await expect.poll(warmup).toBeTruthy();
+      const { light, wasmUrl } = (await warmup())!;
+      expect({ light, wasm: wasmUrl.split('/').pop() }).toEqual(expected);
+      // The file has to ship with the app: a missing one answers with index.html.
+      const file = await page.request.head(wasmUrl);
+      expect(file.headers()['content-type']).toBe('application/wasm');
+    });
+  }
+});
+
 test.describe('Analysis speed follows the Groq plan', () => {
   const limit = (tokens: number) => ({
     ...garmentReply('Prenda nueva'),
