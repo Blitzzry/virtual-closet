@@ -104,7 +104,15 @@
   "UPLOAD_ZONE": {
     "DROP_HINT_BEFORE": "Arrastra tus fotos aquí o haz clic para",
     "DROP_HINT_BROWSE": "buscar",
-    "FORMATS": "JPG, PNG o HEIC · una prenda por foto · hasta 6 a la vez"
+    "FORMATS": "JPG, PNG o HEIC · hasta 6 fotos a la vez"
+  },
+  "CUTOUT": {
+    "WORKING": "Quitando el fondo…",
+    "NONE": "No pudimos quitar bien el fondo: se guardará la foto original.",
+    "NONE_SPLIT": "No pudimos quitar bien el fondo: la prenda se guardará con él.",
+    "KEEP_BACKGROUND": "Dejar el fondo",
+    "USE_ORIGINAL": "Usar foto original",
+    "USE_CUTOUT": "Quitar el fondo"
   },
   "MODAL_UPLOAD": {
     "UPLOAD_BUTTON": "Subir",
@@ -114,7 +122,7 @@
     "VIEW_CLOSET": "Ver mi clóset",
     "ADD_ANOTHER": "Agregar otra",
     "TITLE": "Agrega una prenda",
-    "DESCRIPTION": "Sube una o varias fotos (hasta 6) y la IA completará los detalles por ti.",
+    "DESCRIPTION": "Sube una o varias fotos (hasta 6) y la IA completará los detalles por ti. Si una foto tiene varias prendas, las separamos.",
     "REVIEW": "Revisa la prenda detectada",
     "AI_DETECTED": "Detectado por IA",
     "BATCH": {
@@ -128,6 +136,10 @@
       "COUNT_ISSUES": "{{count}} con problemas",
       "RATE_NOTE": "Para mantenernos en el plan gratuito de la IA analizamos unas 2 fotos por minuto. Puedes cerrar esta ventana: seguiremos en segundo plano.",
       "SKIPPED": "Puedes subir hasta {{max}} fotos a la vez: {{count}} no se agregaron.",
+      "SPLIT_NOTICE": "Encontramos varias prendas en una misma foto y las separamos. Tócalas para revisar cada recorte.",
+      "SPLIT_FROM": "Separada de «{{name}}»",
+      "USE_WHOLE": "Usar foto completa",
+      "USE_CROP": "Usar recorte",
       "ADD_MORE": "Agregar fotos",
       "SAVE_ALL": "Guardar {{count}} en el clóset",
       "SAVING": "Guardando…",

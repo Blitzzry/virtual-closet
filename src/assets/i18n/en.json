@@ -104,7 +104,15 @@
   "UPLOAD_ZONE": {
     "DROP_HINT_BEFORE": "Drag your photos here or click to",
     "DROP_HINT_BROWSE": "browse",
-    "FORMATS": "JPG, PNG or HEIC · one garment per photo · up to 6 at once"
+    "FORMATS": "JPG, PNG or HEIC · up to 6 photos at once"
+  },
+  "CUTOUT": {
+    "WORKING": "Removing background…",
+    "NONE": "We couldn't cleanly remove the background, so the original photo will be saved.",
+    "NONE_SPLIT": "We couldn't cleanly remove the background, so the garment will be saved with it.",
+    "KEEP_BACKGROUND": "Keep background",
+    "USE_ORIGINAL": "Use original photo",
+    "USE_CUTOUT": "Remove background"
   },
   "MODAL_UPLOAD": {
     "UPLOAD_BUTTON": "Upload",
@@ -114,7 +122,7 @@
     "VIEW_CLOSET": "View my closet",
     "ADD_ANOTHER": "Add a new one",
     "TITLE": "Add a garment",
-    "DESCRIPTION": "Upload one or more photos (up to 6) and AI will fill in the details for you.",
+    "DESCRIPTION": "Upload one or more photos (up to 6) and AI will fill in the details for you. If a photo has several garments, we separate them.",
     "REVIEW": "Review the detected garment",
     "AI_DETECTED": "Detected by AI",
     "BATCH": {
@@ -128,6 +136,10 @@
       "COUNT_ISSUES": "{{count}} with issues",
       "RATE_NOTE": "To stay within the AI's free plan we analyze about 2 photos per minute. You can close this window: we'll keep going in the background.",
       "SKIPPED": "You can upload up to {{max}} photos at once: {{count}} were not added.",
+      "SPLIT_NOTICE": "We found several garments in one photo and separated them. Tap each one to check its crop.",
+      "SPLIT_FROM": "Separated from “{{name}}”",
+      "USE_WHOLE": "Use whole photo",
+      "USE_CROP": "Use crop",
       "ADD_MORE": "Add photos",
       "SAVE_ALL": "Save {{count}} to closet",
       "SAVING": "Saving…",

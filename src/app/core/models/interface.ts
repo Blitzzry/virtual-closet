@@ -18,9 +18,14 @@ export interface ClothingItem {
   bucketPath?: string;
 }
 
+/** A garment as the AI describes it, with its place in the photo. */
+export type AiItem = ClothingItem & { bbox_2d?: unknown };
+
 export interface AiAnswer {
   "isGarment": boolean,
-  "item": ClothingItem | null,
+  /** One entry per garment in the photo. */
+  "items"?: AiItem[],
+  "item": AiItem | null,
   "reason": string | null,
 }
 
@@ -58,12 +63,31 @@ export type BatchStatus =
   | 'saving'
   | 'saved';
 
-export interface BatchEntry {
+/** Background removal of one photo. */
+export interface Cutout {
+  /** 'none': no reliable cutout, the original photo is used. */
+  cutoutState: 'working' | 'done' | 'none';
+  cutout: Blob | null;
+  cutoutUrl: string | null;
+  /** The user prefers the photo with its background. */
+  useOriginal: boolean;
+}
+
+export interface BatchEntry extends Cutout {
   key: string;
+  /** Shared by every garment that came out of the same photo. */
+  photoKey: string;
   file: File;
   fileName: string;
   previewUrl: string;
+  /** The image that will be saved. */
   blob: Blob | null;
+  /** This garment shared its photo with others. */
+  split: boolean;
+  /** `blob` is this garment's crop, not the whole photo. */
+  cropped: boolean;
+  /** The other version (whole photo or crop), to switch between them. */
+  otherBlob: Blob | null;
   status: BatchStatus;
   item: ClothingItem | null;
   /** AI explanation when the photo is not a garment. */

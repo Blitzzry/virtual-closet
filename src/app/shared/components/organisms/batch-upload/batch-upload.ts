@@ -6,6 +6,7 @@ import { BatchEntry, BatchStatus, ClothingCategory, ClothingItem } from '../../.
 import { ClothingService } from '../../../../core/services/clothing-service';
 import { Badge } from '../../atoms/badge/badge';
 import { ColorDot } from '../../atoms/color-dot/color-dot';
+import { CutoutControl } from '../../atoms/cutout-control/cutout-control';
 import { Icon } from '../../atoms/icon/icons';
 import { SuggestedTags } from '../../atoms/suggested-tags/suggested-tags';
 
@@ -14,7 +15,7 @@ const OPENABLE: BatchStatus[] = ['ready', 'rejected', 'error', 'saved'];
 
 @Component({
   selector: 'app-batch-upload',
-  imports: [NgTemplateOutlet, Badge, ColorDot, SuggestedTags, Icon, FormsModule, TranslatePipe],
+  imports: [NgTemplateOutlet, Badge, ColorDot, CutoutControl, SuggestedTags, Icon, FormsModule, TranslatePipe],
   templateUrl: './batch-upload.html',
   styleUrl: './batch-upload.css',
 })
@@ -49,7 +50,9 @@ export class BatchUpload {
 
   entries = this.svc.batch;
   counts = this.svc.batchCounts;
-  total = computed(() => this.entries().length);
+  /** Photos, not garments: one photo can be split into several entries. */
+  total = this.svc.batchPhotos;
+  hasSplit = computed(() => this.entries().some((e) => e.split && e.status === 'ready'));
   analyzed = computed(() => this.total() - this.svc.batchPending());
   saving = computed(() => this.counts().saving > 0);
   allSaved = computed(() => {
